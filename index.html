@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nyota Health</title>
+    <meta
+      name="description"
+      content="Nyota Health helps care teams coordinate faster, surface risks sooner, and keep patients moving with confidence."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#home" aria-label="Nyota Health home">
+          <span class="brand-mark">N</span>
+          <span>Nyota Health</span>
+        </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-navigation"
+          data-nav-toggle
+        >
+          Menu
+        </button>
+
+        <nav class="primary-nav" id="primary-navigation" data-collapsed="true">
+          <a href="#platform">Platform</a>
+          <a href="#outcomes">Outcomes</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </header>
+
+      <main id="home">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Healthcare operations, simplified</p>
+            <h1>Coordinate care with clarity, speed, and less admin drag.</h1>
+            <p class="hero-text">
+              Nyota Health gives care teams one responsive workspace for alerts, handoffs,
+              and follow-up so patients never fall through the cracks.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#contact">Book a demo</a>
+              <a class="button button-secondary" href="#platform">Explore the platform</a>
+            </div>
+            <dl class="stat-grid" aria-label="Platform statistics">
+              <div>
+                <dt>27%</dt>
+                <dd>faster follow-up</dd>
+              </div>
+              <div>
+                <dt>3.4x</dt>
+                <dd>fewer missed tasks</dd>
+              </div>
+              <div>
+                <dt>24/7</dt>
+                <dd>care team visibility</dd>
+              </div>
+            </dl>
+          </div>
+
+          <aside class="hero-panel" aria-label="Highlights">
+            <div class="panel-card accent">
+              <span class="panel-label">Live queue</span>
+              <strong>18 tasks need attention</strong>
+              <p>Escalations, reminders, and discharge steps are grouped by priority.</p>
+            </div>
+            <div class="panel-card">
+              <span class="panel-label">Care metrics</span>
+              <strong>98.6% response rate</strong>
+              <p>Teams can see where work slows down and fix it before delays stack up.</p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="content-section" id="platform">
+          <div class="section-heading">
+            <p class="eyebrow">Platform</p>
+            <h2>Built for busy teams and real clinical workflows.</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>Unified coordination</h3>
+              <p>Bring handoffs, notes, and reminders together in one shared workspace.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Role-aware views</h3>
+              <p>Show every teammate the tasks and insights that matter most to them.</p>
+            </article>
+            <article class="feature-card">
+              <h3>Clear escalation paths</h3>
+              <p>Route urgent items quickly so the right people can respond without delay.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-section alt" id="outcomes">
+          <div class="section-heading">
+            <p class="eyebrow">Outcomes</p>
+            <h2>Responsive design, measurable impact.</h2>
+          </div>
+          <div class="outcome-list">
+            <div>
+              <strong>Fewer missed handoffs</strong>
+              <p>Notifications stay visible on desktop and mobile, so work keeps moving.</p>
+            </div>
+            <div>
+              <strong>Quicker decisions</strong>
+              <p>Priority cues and compact summaries help teams act in seconds.</p>
+            </div>
+            <div>
+              <strong>Cleaner patient journeys</strong>
+              <p>Simple workflows reduce friction for patients and staff alike.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="content-section cta" id="contact">
+          <p class="eyebrow">Contact</p>
+          <h2>Ready to see Nyota Health in action?</h2>
+          <p>Start with a short demo and we’ll tailor the workflow to your team.</p>
+          <a class="button button-primary" href="mailto:hello@nyotahealth.com">hello@nyotahealth.com</a>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>© <span data-year></span> Nyota Health</p>
+      </footer>
+    </div>
+  </body>
+</html>
