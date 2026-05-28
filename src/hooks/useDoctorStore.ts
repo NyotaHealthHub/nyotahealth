@@ -204,7 +204,7 @@ export const useDoctorStore = create<DoctorState>()(
             body: {}
           });
           // Update local state optimistically
-          const updatedBookings = get().bookings.filter((b) => b._id !== bookingId);
+          const updatedBookings = (get().bookings || []).filter((b) => b._id !== bookingId);
           set({ bookings: updatedBookings, offlineQueue: queue });
           return;
         }
@@ -228,7 +228,7 @@ export const useDoctorStore = create<DoctorState>()(
             endpoint: `/api/doctor/bookings/${bookingId}/decline`,
             body: { reason }
           });
-          const updatedBookings = get().bookings.filter((b) => b._id !== bookingId);
+          const updatedBookings = (get().bookings || []).filter((b) => b._id !== bookingId);
           set({ bookings: updatedBookings, offlineQueue: queue });
           return;
         }
@@ -254,7 +254,7 @@ export const useDoctorStore = create<DoctorState>()(
             body: {}
           });
           // Optimistic local state update
-          const updated = get().encounters.map((e) => e.encounterId === encounterId ? { ...e, status: 'in_progress' } : e);
+          const updated = (get().encounters || []).map((e) => e.encounterId === encounterId ? { ...e, status: 'in_progress' } : e);
           set({ encounters: updated as any, offlineQueue: queue });
           return;
         }
@@ -278,7 +278,7 @@ export const useDoctorStore = create<DoctorState>()(
             endpoint: `/api/doctor/encounters/${encounterId}/modify`,
             body: updateData
           });
-          const updated = get().encounters.map((e) => e.encounterId === encounterId ? { ...e, ...updateData } : e);
+          const updated = (get().encounters || []).map((e) => e.encounterId === encounterId ? { ...e, ...updateData } : e);
           set({ encounters: updated as any, offlineQueue: queue });
           return;
         }
@@ -303,7 +303,7 @@ export const useDoctorStore = create<DoctorState>()(
             endpoint: `/api/doctor/encounters/${encounterId}/finalise`,
             body: {}
           });
-          const updated = get().encounters.map((e) => e.encounterId === encounterId ? { ...e, status: 'finalised' } : e);
+          const updated = (get().encounters || []).map((e) => e.encounterId === encounterId ? { ...e, status: 'finalised' } : e);
           set({ encounters: updated as any, offlineQueue: queue });
           return;
         }
@@ -327,7 +327,7 @@ export const useDoctorStore = create<DoctorState>()(
             endpoint: `/api/doctor/encounters/${encounterId}/cancel`,
             body: { reason }
           });
-          const updated = get().encounters.map((e) => e.encounterId === encounterId ? { ...e, status: 'cancelled' } : e);
+          const updated = (get().encounters || []).map((e) => e.encounterId === encounterId ? { ...e, status: 'cancelled' } : e);
           set({ encounters: updated as any, offlineQueue: queue });
           return;
         }
@@ -352,7 +352,7 @@ export const useDoctorStore = create<DoctorState>()(
             endpoint: `/api/doctor/encounters/${overrideData.encounterId}/override`,
             body: overrideData
           });
-          const updatedLogs = [...get().overrides, overrideData];
+          const updatedLogs = [...(get().overrides || []), overrideData];
           set({ overrides: updatedLogs, offlineQueue: queue });
           return;
         }
