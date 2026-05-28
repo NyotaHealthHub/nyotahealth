@@ -2,6 +2,7 @@ import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { type Server } from 'node:http';
+import mongoose from 'mongoose';
 
 import { startServer } from '../../server.js';
 
@@ -13,6 +14,7 @@ void after(async () => {
     await new Promise<void>((resolvePromise) => currentServer.close(() => resolvePromise()));
     server = undefined;
   }
+  await mongoose.disconnect();
 });
 
 void describe('Express server', () => {
