@@ -61,9 +61,11 @@ export function createAuthService(auth: Auth, database: Database, deps: Partial<
   const resolved = { ...defaultDeps, ...deps };
 
   const loadUserRole = async (userId: string): Promise<UserRole> => {
+    console.log(`[loadUserRole] Initiating fetch for userId: ${userId}`);
     const fetchPromise = (async () => {
       const snapshot = await resolved.get(resolved.ref(database, `users/${userId}`));
       const profile = snapshot.val() as UserProfile | null;
+      console.log(`[loadUserRole] Database fetched profile:`, profile);
       return profile?.role ?? null;
     })();
 
@@ -85,12 +87,14 @@ export function createAuthService(auth: Auth, database: Database, deps: Partial<
     let lastUserUid: string | null = null;
 
     const unsubscribe = resolved.onAuthStateChanged(auth, (user) => {
+      console.log(`[observeSession] onAuthStateChanged fired. User: ${user ? user.email + ' (' + user.uid + ')' : 'null'}`);
       void (async () => {
         currentSessionId++;
         const thisSessionId = currentSessionId;
 
         const userUid = user ? user.uid : null;
         if (userUid !== lastUserUid) {
+          console.log(`[observeSession] User UID changed: ${lastUserUid} -> ${userUid}. Triggering onLoading.`);
           lastUserUid = userUid;
           if (active) {
             onLoading?.();
@@ -98,6 +102,7 @@ export function createAuthService(auth: Auth, database: Database, deps: Partial<
         }
 
         if (!user) {
+          console.log(`[observeSession] No authenticated user. Triggering onSession(null, null).`);
           if (active) {
             onSession(null, null);
           }
@@ -106,10 +111,12 @@ export function createAuthService(auth: Auth, database: Database, deps: Partial<
 
         try {
           const role = await loadUserRole(user.uid);
+          console.log(`[observeSession] loadUserRole succeeded for user: ${user.email}. Role: ${role}. Triggering onSession.`);
           if (active && thisSessionId === currentSessionId) {
             onSession(user, role);
           }
-        } catch {
+        } catch (err) {
+          console.warn(`[observeSession] loadUserRole failed or timed out. Error:`, err, `Failing over to role: null. Triggering onSession.`);
           if (active && thisSessionId === currentSessionId) {
             onSession(user, null);
           }

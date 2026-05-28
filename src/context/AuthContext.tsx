@@ -25,11 +25,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = authService.observeSession(
       (currentUser, currentRole) => {
+        console.log(`[AuthContext] onSession callback received. User: ${currentUser?.email}, Role: ${currentRole}. Setting loading: false.`);
         setUser(currentUser);
         setRole(currentRole);
         setLoading(false);
       },
       () => {
+        console.log(`[AuthContext] onLoading callback received. Setting loading: true.`);
         setLoading(true);
       }
     );
@@ -38,10 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [authService]);
 
   const signIn = async (email: string, password: string): Promise<void> => {
+    console.log(`[AuthContext] signIn Action called for email: ${email}`);
     await authService.signIn(email, password);
   };
 
   const signUp = async (email: string, password: string, nextRole: Exclude<UserRole, null>): Promise<void> => {
+    console.log(`[AuthContext] signUp Action called for email: ${email}, role: ${nextRole}`);
     await authService.signUp(email, password, nextRole);
     setRole(nextRole);
   };
