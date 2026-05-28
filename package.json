@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsx scripts/build.ts",
     "dev": "vite",
-    "test": "npm run build && node --import tsx --import ./tests/setup-env.ts --test tests/unit/auth.test.ts tests/integration/site.test.ts tests/integration/server.test.ts tests/unit/modules.test.ts tests/unit/dashboardStore.test.ts tests/unit/doctorDashboard.test.ts",
+    "test": "npm run build && node --import tsx --import ./tests/setup-env.ts --test tests/unit/auth.test.ts tests/integration/site.test.ts tests/integration/server.test.ts tests/unit/modules.test.ts tests/unit/dashboardStore.test.ts tests/unit/doctorDashboard.test.ts tests/patient/patientFlow.test.ts tests/doctor/doctorFlow.test.ts",
+    "test:coverage": "npm run build && node --experimental-test-coverage --import tsx --import ./tests/setup-env.ts --test tests/unit/auth.test.ts tests/integration/site.test.ts tests/integration/server.test.ts tests/unit/modules.test.ts tests/unit/dashboardStore.test.ts tests/unit/doctorDashboard.test.ts tests/patient/patientFlow.test.ts tests/doctor/doctorFlow.test.ts",
     "start": "NODE_ENV=production node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
