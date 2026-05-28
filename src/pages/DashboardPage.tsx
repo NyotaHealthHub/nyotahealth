@@ -1,96 +1,30 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../hooks/useAuth.js';
 import { Header } from '../components/layout/Header.js';
 import { Footer } from '../components/layout/Footer.js';
-
-// Definitions matching the Mongoose models and Patient Dashboard specs
-interface Patient {
-  _id: string;
-  patientId: string;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  dateOfBirth: string;
-  gender: string;
-  bloodType?: string;
-  phone?: string;
-  facilities: string[];
-  age: number;
-}
-
-interface Doctor {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  title: string;
-  specialisation: string;
-  licenseNumber: string;
-  facilities: any[];
-}
-
-interface Appointment {
-  _id: string;
-  patientId: string;
-  doctorId: any; // populated doctor
-  facilityId: any; // populated facility
-  appointmentType: 'general_consultation' | 'follow_up' | 'lab_review' | 'specialist' | 'emergency';
-  scheduledAt: string;
-  durationMins: number;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
-  bookedAt: string;
-  cancellationReason?: string;
-  rescheduleHistory?: any[];
-}
-
-interface Medication {
-  name: string;
-  frequency: string;
-  durationDays: number;
-  startDate: string;
-  notes?: string;
-  isActive: boolean;
-}
-
-interface Consultation {
-  _id: string;
-  appointmentId: string;
-  patientId: string;
-  doctorId: any; // populated doctor
-  facilityId: any; // populated facility
-  status: 'draft' | 'finalized';
-  safetyStatus: 'STABLE' | 'MONITOR' | 'HIGH_RISK' | 'CRITICAL';
-  soapNote: {
-    subjective: string;
-    objective: string;
-    assessment: string;
-    plan: string;
-  };
-  vitals: {
-    temperature?: number;
-    bloodPressureSystolic?: number;
-    bloodPressureDiastolic?: number;
-    pulseRate?: number;
-    spo2?: number;
-    weight?: number;
-    height?: number;
-    recordedAt: string;
-  };
-  medications?: Medication[];
-  createdAt: string;
-}
+import { useDashboardStore, type Appointment, type Doctor, type Consultation } from '../hooks/useDashboardStore.js';
 
 export function DashboardPage() {
   const { user } = useAuth();
   const email = user?.email || 'patient@nyotahealth.com';
 
-  // State Management
+  // State Management from the Zustand Store
+  const {
+    patient,
+    consultations,
+    appointments,
+    doctors,
+    loading: storeLoading,
+    syncError,
+    fetchData,
+    bookAppointment,
+    rescheduleAppointment,
+    cancelAppointment,
+    startEmergencyConsultation
+  } = useDashboardStore();
+
+  // Local UI State
   const [activeTab, setActiveTab] = useState<'overview' | 'history' | 'schedule'>('overview');
-  const [patient, setPatient] = useState<Patient | null>(null);
-  const [consultations, setConsultations] = useState<Consultation[]>([]);
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [facilities, setFacilities] = useState<any[]>([]);
 
   // Stepped flows
   const [showBookingModal, setShowBookingModal] = useState(false);
@@ -112,47 +46,14 @@ export function DashboardPage() {
   // SOAP Note modal
   const [selectedSoapNote, setSelectedSoapNote] = useState<Consultation['soapNote'] | null>(null);
 
-  // App loader & error
-  const [loading, setLoading] = useState(true);
+  // App loader & action busy states
   const [actionBusy, setActionBusy] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string>('');
   const [bookingError, setBookingError] = useState<string>('');
 
   // Fetch all initial data
-  const loadDashboardData = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      const headers = {
-        'Content-Type': 'application/json',
-        'x-user-email': email
-      };
-
-      // Concurrent fetching of user, consultations, appointments, and doctors
-      const [patRes, conRes, apptRes, docRes, facRes] = await Promise.all([
-        fetch('/api/patient/me', { headers }).then((r) => r.json()),
-        fetch('/api/patient/consultations', { headers }).then((r) => r.json()),
-        fetch('/api/patient/appointments', { headers }).then((r) => r.json()),
-        fetch('/api/doctors', { headers }).then((r) => r.json()),
-        fetch('/api/facilities', { headers }).then((r) => r.json())
-      ]);
-
-      if (patRes.success) setPatient(patRes.patient);
-      if (conRes.success) setConsultations(conRes.consultations);
-      if (apptRes.success) setAppointments(apptRes.appointments);
-      if (docRes.success) setDoctors(docRes.doctors);
-      if (facRes.success) setFacilities(facRes.facilities);
-    } catch (err) {
-      console.error('Failed to load dashboard data:', err);
-      setErrorMsg('Failed to sync. Please check your connection and retry.');
-    } finally {
-      setLoading(false);
-    }
-  }, [email]);
-
   useEffect(() => {
-    loadDashboardData();
-  }, [loadDashboardData]);
+    fetchData(email);
+  }, [fetchData, email]);
 
   // Derived patient metrics
   const latestConsultation = consultations[0] || null;
@@ -196,36 +97,21 @@ export function DashboardPage() {
     const facilityId = selectedDoctor.facilities[0]?._id || selectedDoctor.facilities[0];
 
     try {
-      const response = await fetch('/api/patient/appointments', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-email': email
-        },
-        body: JSON.stringify({
-          doctorId: selectedDoctor._id,
-          facilityId,
-          appointmentType: bookingType,
-          scheduledAt
-        })
+      await bookAppointment(email, {
+        doctorId: selectedDoctor._id,
+        facilityId,
+        appointmentType: bookingType,
+        scheduledAt
       });
-
-      const data = await response.json();
-      if (response.ok && data.success) {
-        // Refresh data
-        await loadDashboardData();
-        // Clear booking flow
-        setShowBookingModal(false);
-        setBookingStep(1);
-        setSelectedDoctor(null);
-        setSelectedDate('');
-        setSelectedTimeSlot('');
-      } else {
-        setBookingError(data.error || 'The slot was taken or is unavailable. Please choose another.');
-        setBookingStep(3); // return to select slot
-      }
+      // Clear booking flow
+      setShowBookingModal(false);
+      setBookingStep(1);
+      setSelectedDoctor(null);
+      setSelectedDate('');
+      setSelectedTimeSlot('');
     } catch (err) {
-      setBookingError('Booking failed due to connectivity. Your selection has been preserved, please try again.');
+      setBookingError(err instanceof Error ? err.message : 'The slot was taken or is unavailable. Please choose another.');
+      setBookingStep(3); // return to select slot
     } finally {
       setActionBusy(false);
     }
@@ -240,26 +126,12 @@ export function DashboardPage() {
     const newScheduledAt = new Date(`${rescheduleDate}T${rescheduleTimeSlot}:00`).toISOString();
 
     try {
-      const response = await fetch(`/api/patient/appointments/${reschedulingAppointment._id}/reschedule`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-email': email
-        },
-        body: JSON.stringify({ newScheduledAt })
-      });
-
-      const data = await response.json();
-      if (response.ok && data.success) {
-        await loadDashboardData();
-        setReschedulingAppointment(null);
-        setRescheduleDate('');
-        setRescheduleTimeSlot('');
-      } else {
-        setBookingError(data.error || 'The slot was taken or is unavailable.');
-      }
+      await rescheduleAppointment(email, reschedulingAppointment._id, newScheduledAt);
+      setReschedulingAppointment(null);
+      setRescheduleDate('');
+      setRescheduleTimeSlot('');
     } catch (err) {
-      setBookingError('Reschedule failed due to connectivity. Please retry.');
+      setBookingError(err instanceof Error ? err.message : 'Reschedule failed. Please choose another slot.');
     } finally {
       setActionBusy(false);
     }
@@ -271,20 +143,9 @@ export function DashboardPage() {
     setActionBusy(true);
 
     try {
-      const response = await fetch(`/api/patient/appointments/${cancellingAppointment._id}/cancel`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-email': email
-        },
-        body: JSON.stringify({ reason: cancellationReason })
-      });
-
-      if (response.ok) {
-        await loadDashboardData();
-        setCancellingAppointment(null);
-        setCancellationReason('');
-      }
+      await cancelAppointment(email, cancellingAppointment._id, cancellationReason);
+      setCancellingAppointment(null);
+      setCancellationReason('');
     } catch (err) {
       alert('Cancellation failed. Please check connection and try again.');
     } finally {
@@ -296,19 +157,9 @@ export function DashboardPage() {
   const handleStartConsultation = async () => {
     setActionBusy(true);
     try {
-      const response = await fetch('/api/patient/consultations/start', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-email': email
-        }
-      });
-      const data = await response.json();
-      if (response.ok && data.success) {
-        await loadDashboardData();
-        setActiveTab('overview');
-        alert('Emergency Consultation requested successfully! Your safety status is set to CRITICAL. An on-call practitioner is being notified.');
-      }
+      await startEmergencyConsultation(email);
+      setActiveTab('overview');
+      alert('Emergency Consultation requested successfully! Your safety status is set to CRITICAL. An on-call practitioner is being notified.');
     } catch (err) {
       alert('Triage connection failed. Please check your network and try again.');
     } finally {
@@ -316,7 +167,10 @@ export function DashboardPage() {
     }
   };
 
-  if (loading) {
+  // Display loader ONLY on initial load when patient is not yet populated/cached
+  const displayLoading = storeLoading && !patient;
+
+  if (displayLoading) {
     return (
       <div className="grid min-h-screen place-items-center bg-slate-50 text-slate-600">
         <div className="text-center">
@@ -360,10 +214,10 @@ export function DashboardPage() {
 
       {/* Primary Dashboard Container */}
       <main className="max-w-4xl mx-auto px-4 py-6">
-        {errorMsg && (
+        {syncError && (
           <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between">
-            <span className="font-semibold text-sm">{errorMsg}</span>
-            <button onClick={loadDashboardData} className="bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold px-3 py-1 rounded-full text-xs">Retry Sync</button>
+            <span className="font-semibold text-sm">{syncError}</span>
+            <button onClick={() => fetchData(email)} className="bg-rose-100 hover:bg-rose-200 text-rose-900 font-bold px-3 py-1 rounded-full text-xs">Retry Sync</button>
           </div>
         )}
 
@@ -396,7 +250,7 @@ export function DashboardPage() {
 
               {latestConsultation ? (
                 <div className="mt-4">
-                  {/* Safety Status (Impossible to miss) */}
+                  {/* Safety Status */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                     <div className="flex items-center gap-3">
                       <div className={`px-4 py-2 rounded-full border text-sm font-black flex items-center gap-2 ${safetyStatusConfig[latestConsultation.safetyStatus].bg}`}>
@@ -554,7 +408,7 @@ export function DashboardPage() {
                 )}
               </section>
 
-              {/* Quick Book Entry Point (Separate and persistent) */}
+              {/* Quick Book Entry Point */}
               <section className="bg-gradient-to-br from-brand-800 to-brand-950 text-white rounded-[28px] p-6 shadow-soft flex flex-col justify-between">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-widest bg-brand-600 px-2 py-0.5 rounded-md">Instant Booking</span>
@@ -574,7 +428,7 @@ export function DashboardPage() {
               </section>
             </div>
 
-            {/* Active Medications with Visual Warning/Flagging */}
+            {/* Active Medications */}
             <section className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft">
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Your Active Medications</p>
               {latestConsultation?.medications && latestConsultation.medications.length > 0 ? (
