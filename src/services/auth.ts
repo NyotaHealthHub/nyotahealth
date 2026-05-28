@@ -1,0 +1,147 @@
+import {
+  browserLocalPersistence,
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  setPersistence,
+  signInWithEmailAndPassword,
+  signOut,
+  type Auth,
+  type Persistence,
+  type User
+} from 'firebase/auth';
+import { get, ref, set, type Database } from 'firebase/database';
+
+export type UserRole = 'patient' | 'doctor' | null;
+
+export interface UserProfile {
+  role?: UserRole;
+  email?: string;
+  createdAt?: string;
+}
+
+export interface AuthService {
+  observeSession: (
+    onSession: (user: User | null, role: UserRole) => void,
+    onLoading?: () => void
+  ) => () => void;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, role: Exclude<UserRole, null>) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
+  logout: () => Promise<void>;
+}
+
+export interface AuthServiceDeps {
+  browserLocalPersistence: Persistence;
+  setPersistence: typeof setPersistence;
+  onAuthStateChanged: typeof onAuthStateChanged;
+  signInWithEmailAndPassword: typeof signInWithEmailAndPassword;
+  createUserWithEmailAndPassword: typeof createUserWithEmailAndPassword;
+  sendPasswordResetEmail: typeof sendPasswordResetEmail;
+  signOut: typeof signOut;
+  ref: typeof ref;
+  get: typeof get;
+  set: typeof set;
+}
+
+const defaultDeps: AuthServiceDeps = {
+  browserLocalPersistence,
+  setPersistence,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut,
+  ref,
+  get,
+  set
+};
+
+export function createAuthService(auth: Auth, database: Database, deps: Partial<AuthServiceDeps> = {}): AuthService {
+  const resolved = { ...defaultDeps, ...deps };
+
+  const loadUserRole = async (userId: string): Promise<UserRole> => {
+    const snapshot = await resolved.get(resolved.ref(database, `users/${userId}`));
+    const profile = snapshot.val() as UserProfile | null;
+    return profile?.role ?? null;
+  };
+
+  const observeSession = (
+    onSession: (user: User | null, role: UserRole) => void,
+    onLoading?: () => void
+  ): (() => void) => {
+    void resolved.setPersistence(auth, resolved.browserLocalPersistence);
+
+    let currentSessionId = 0;
+    let active = true;
+    let lastUserUid: string | null = null;
+
+    const unsubscribe = resolved.onAuthStateChanged(auth, (user) => {
+      void (async () => {
+        currentSessionId++;
+        const thisSessionId = currentSessionId;
+
+        const userUid = user ? user.uid : null;
+        if (userUid !== lastUserUid) {
+          lastUserUid = userUid;
+          if (active) {
+            onLoading?.();
+          }
+        }
+
+        if (!user) {
+          if (active) {
+            onSession(null, null);
+          }
+          return;
+        }
+
+        try {
+          const role = await loadUserRole(user.uid);
+          if (active && thisSessionId === currentSessionId) {
+            onSession(user, role);
+          }
+        } catch {
+          if (active && thisSessionId === currentSessionId) {
+            onSession(user, null);
+          }
+        }
+      })();
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  };
+
+  const signIn = async (email: string, password: string): Promise<void> => {
+    await resolved.signInWithEmailAndPassword(auth, email, password);
+  };
+
+  const signUp = async (email: string, password: string, role: Exclude<UserRole, null>): Promise<void> => {
+    const credential = await resolved.createUserWithEmailAndPassword(auth, email, password);
+
+    await resolved.set(resolved.ref(database, `users/${credential.user.uid}`), {
+      email,
+      role,
+      createdAt: new Date().toISOString()
+    } satisfies UserProfile);
+  };
+
+  const resetPassword = async (email: string): Promise<void> => {
+    await resolved.sendPasswordResetEmail(auth, email);
+  };
+
+  const logout = async (): Promise<void> => {
+    await resolved.signOut(auth);
+  };
+
+  return {
+    observeSession,
+    signIn,
+    signUp,
+    resetPassword,
+    logout
+  };
+}
