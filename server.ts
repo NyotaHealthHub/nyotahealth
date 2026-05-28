@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { environment } from './src/config/env.js';
 import { connectDatabase } from './src/server/db.js';
 import { apiRouter } from './src/server/api.js';
+import { doctorApiRouter } from './src/server/doctorApi.js';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 const distDir = resolve(projectRoot, 'dist');
@@ -37,6 +38,7 @@ export function createApp(appRoot: string = resolveAppRoot()): Express {
   app.use(express.json());
   app.use(express.static(appRoot));
   app.use('/api', apiRouter);
+  app.use('/api', doctorApiRouter);
 
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
