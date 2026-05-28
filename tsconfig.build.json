@@ -5,6 +5,6 @@
     "outDir": "dist",
     "rootDir": "."
   },
-  "include": ["server.ts", "src/config/env.ts"],
+  "include": ["server.ts", "src/config/env.ts", "src/models/**/*.ts", "src/server/**/*.ts"],
   "exclude": ["tests/**/*", "dist/**/*"]
 }

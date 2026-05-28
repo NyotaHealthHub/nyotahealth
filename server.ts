@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { environment } from './src/config/env.js';
+import { connectDatabase } from './src/server/db.js';
+import { apiRouter } from './src/server/api.js';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 const distDir = resolve(projectRoot, 'dist');
@@ -32,7 +34,9 @@ export function createApp(appRoot: string = resolveAppRoot()): Express {
   const app = express();
   const indexFile = resolve(appRoot, 'index.html');
 
+  app.use(express.json());
   app.use(express.static(appRoot));
+  app.use('/api', apiRouter);
 
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -53,6 +57,7 @@ export function createApp(appRoot: string = resolveAppRoot()): Express {
 
 export async function startServer(options: ServerOptions = {}): Promise<ServerHandle> {
   const appRoot = options.appRoot ?? resolveAppRoot();
+  await connectDatabase();
   const app = createApp(appRoot);
   const server = createServer(app);
   const port = options.port ?? environment.port;
