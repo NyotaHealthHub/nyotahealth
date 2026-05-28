@@ -38,24 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [authService]);
 
   const signIn = async (email: string, password: string): Promise<void> => {
-    setLoading(true);
-    try {
-      await authService.signIn(email, password);
-    } catch (err) {
-      setLoading(false);
-      throw err;
-    }
+    await authService.signIn(email, password);
   };
 
   const signUp = async (email: string, password: string, nextRole: Exclude<UserRole, null>): Promise<void> => {
-    setLoading(true);
-    try {
-      await authService.signUp(email, password, nextRole);
-      setRole(nextRole);
-    } catch (err) {
-      setLoading(false);
-      throw err;
-    }
+    await authService.signUp(email, password, nextRole);
+    setRole(nextRole);
   };
 
   const resetPassword = async (email: string): Promise<void> => {
@@ -63,13 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async (): Promise<void> => {
-    setLoading(true);
-    try {
-      await authService.logout();
-    } catch (err) {
-      setLoading(false);
-      throw err;
-    }
+    await authService.logout();
   };
 
   const value = useMemo<AuthContextValue>(

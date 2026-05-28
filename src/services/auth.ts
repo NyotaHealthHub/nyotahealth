@@ -61,9 +61,17 @@ export function createAuthService(auth: Auth, database: Database, deps: Partial<
   const resolved = { ...defaultDeps, ...deps };
 
   const loadUserRole = async (userId: string): Promise<UserRole> => {
-    const snapshot = await resolved.get(resolved.ref(database, `users/${userId}`));
-    const profile = snapshot.val() as UserProfile | null;
-    return profile?.role ?? null;
+    const fetchPromise = (async () => {
+      const snapshot = await resolved.get(resolved.ref(database, `users/${userId}`));
+      const profile = snapshot.val() as UserProfile | null;
+      return profile?.role ?? null;
+    })();
+
+    const timeoutPromise = new Promise<UserRole>((_, reject) => {
+      setTimeout(() => reject(new Error('Firebase Realtime Database timeout')), 2500);
+    });
+
+    return Promise.race([fetchPromise, timeoutPromise]);
   };
 
   const observeSession = (

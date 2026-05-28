@@ -83,8 +83,8 @@ test('observeSession loads the stored user role', async () => {
   assert.ok(callback);
 
   await callback?.({ uid: 'user-123' });
-  await Promise.resolve();
-  await Promise.resolve();
+  // Allow all microtasks and macro-timers to fully resolve
+  await new Promise((resolve) => setTimeout(resolve, 0));
 
   assert.equal(sessions.at(-1)?.role, 'doctor');
 });
