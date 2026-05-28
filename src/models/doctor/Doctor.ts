@@ -87,8 +87,6 @@ const DoctorSchema = new Schema<IDoctor>(
 );
 
 // Indexes
-DoctorSchema.index({ persistentId: 1 }, { unique: true });
-DoctorSchema.index({ licenceNumber: 1 }, { unique: true });
 DoctorSchema.index({ verificationStatus: 1 });
 DoctorSchema.index({ county: 1, subCounty: 1 });
 

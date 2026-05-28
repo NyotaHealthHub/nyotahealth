@@ -77,7 +77,6 @@ DoctorSchema.virtual('fullName').get(function (this: IDoctor) {
 });
 
 // Indexes
-DoctorSchema.index({ licenseNumber: 1 }, { unique: true, sparse: true });
 DoctorSchema.index({ facilities: 1 });
 
 export const Doctor = mongoose.models.Doctor || model<IDoctor>('Doctor', DoctorSchema);

@@ -89,7 +89,6 @@ const BookingSchema = new Schema<IBooking>(
 );
 
 // Indexes
-BookingSchema.index({ bookingRef: 1 }, { unique: true });
 BookingSchema.index({ patientToken: 1 });
 BookingSchema.index({ doctorId: 1 });
 BookingSchema.index({ status: 1 });

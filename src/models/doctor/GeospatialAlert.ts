@@ -62,7 +62,6 @@ const GeospatialAlertSchema = new Schema<IGeospatialAlert>(
 );
 
 // Indexes
-GeospatialAlertSchema.index({ alertId: 1 }, { unique: true });
 GeospatialAlertSchema.index({ county: 1, subCounty: 1 });
 GeospatialAlertSchema.index({ isActive: 1 });
 GeospatialAlertSchema.index({ expiresAt: 1 });

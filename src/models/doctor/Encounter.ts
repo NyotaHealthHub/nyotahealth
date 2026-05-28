@@ -122,7 +122,6 @@ const EncounterSchema = new Schema<IEncounter>(
 );
 
 // Indexes
-EncounterSchema.index({ encounterId: 1 }, { unique: true });
 EncounterSchema.index({ patientToken: 1 });
 EncounterSchema.index({ doctorId: 1 });
 EncounterSchema.index({ doctorId: 1, status: 1 });

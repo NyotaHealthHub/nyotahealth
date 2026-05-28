@@ -166,7 +166,6 @@ const ConsultationSchema = new Schema<IConsultation>(
 );
 
 // Indexes
-ConsultationSchema.index({ appointmentId: 1 }, { unique: true });
 ConsultationSchema.index({ patientId: 1 });
 ConsultationSchema.index({ patientId: 1, createdAt: -1 });
 

@@ -58,7 +58,6 @@ const DoctorEarningsSchema = new Schema<IDoctorEarnings>(
 
 // Indexes
 DoctorEarningsSchema.index({ doctorId: 1 });
-DoctorEarningsSchema.index({ encounterId: 1 }, { unique: true });
 DoctorEarningsSchema.index({ paymentStatus: 1 });
 DoctorEarningsSchema.index({ serviceDate: 1 });
 

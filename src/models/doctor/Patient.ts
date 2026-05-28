@@ -67,7 +67,6 @@ PatientSchema.pre('validate', function (this: any) {
 });
 
 // Indexes
-PatientSchema.index({ patientToken: 1 }, { unique: true });
 PatientSchema.index({ county: 1, subCounty: 1 });
 
 export const Patient =
