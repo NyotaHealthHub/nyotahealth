@@ -83,20 +83,18 @@ export function HomePage() {
                   ⚡ Launch Interactive Demo
                 </button>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <Link
-                    className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-5 font-bold text-white shadow-soft transition hover:bg-brand-700 text-center"
-                    to="/signin"
-                  >
-                   Sign In
-                  </Link>
-                  <Link
-                    className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-200 bg-white px-5 font-bold text-slate-900 shadow-sm transition hover:bg-slate-50 text-center"
-                    to="/signup"
-                  >
-                   Sign Up
-                  </Link>
-                </div>
+                <Link
+                  className="w-full inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-5 font-bold text-white shadow-soft transition hover:bg-brand-700 text-center"
+                  to="/signin"
+                >
+                 Sign In
+                </Link>
+                <Link
+                  className="w-full inline-flex min-h-12 items-center justify-center rounded-full border border-slate-200 bg-white px-5 font-bold text-slate-900 shadow-sm transition hover:bg-slate-50 text-center"
+                  to="/signup"
+                >
+                 Sign Up
+                </Link>
               </div>
             )}
 
