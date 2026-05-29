@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Footer } from '../../components/layout/Footer.js';
 import { Header } from '../../components/layout/Header.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { getFriendlyAuthErrorMessage } from '../../lib/authErrors.js';
 
 export function SignInPage() {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export function SignInPage() {
       await signIn(email, password);
       navigate('/dashboard');
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to sign in.');
+      setError(getFriendlyAuthErrorMessage(caughtError));
     } finally {
       setBusy(false);
       setStatus('Sign in to access your workspace.');

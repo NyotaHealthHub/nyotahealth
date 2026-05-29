@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Footer } from '../../components/layout/Footer.js';
 import { Header } from '../../components/layout/Header.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { getFriendlyAuthErrorMessage } from '../../lib/authErrors.js';
 
 export function ForgotPasswordPage() {
   const { resetPassword } = useAuth();
@@ -22,7 +23,7 @@ export function ForgotPasswordPage() {
       setMessage('Password reset email sent. Please check your inbox.');
       setEmail('');
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to send reset link.');
+      setError(getFriendlyAuthErrorMessage(caughtError));
     } finally {
       setBusy(false);
     }

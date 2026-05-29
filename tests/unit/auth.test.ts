@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { getFriendlyAuthErrorMessage } from '../../src/lib/authErrors.js';
 
 import { createAuthService, type AuthServiceDeps } from '../../src/services/auth.js';
 
@@ -98,4 +99,14 @@ test('reset password and logout use Firebase Auth', async () => {
 
   assert.deepEqual(calls.find((call) => call.type === 'resetPassword')?.args, ['someone@example.com']);
   assert.equal(calls.some((call) => call.type === 'signOut'), true);
+});
+
+test('getFriendlyAuthErrorMessage translates Firebase Auth error codes correctly', () => {
+  assert.equal(getFriendlyAuthErrorMessage({ code: 'auth/user-not-found' }), 'No account was found with this email address. Please sign up or check your spelling.');
+  assert.equal(getFriendlyAuthErrorMessage({ code: 'auth/wrong-password' }), 'Incorrect password. Please try again, or click "Forgot password?" to reset it.');
+  assert.equal(getFriendlyAuthErrorMessage({ code: 'auth/invalid-email' }), 'Invalid email address format. Please enter a valid email (e.g., name@example.com).');
+  assert.equal(getFriendlyAuthErrorMessage({ code: 'auth/email-already-in-use' }), 'An account with this email address already exists. Please sign in instead.');
+  assert.equal(getFriendlyAuthErrorMessage({ code: 'auth/weak-password' }), 'Password is too weak. Please choose a stronger password (minimum 6 characters).');
+  assert.equal(getFriendlyAuthErrorMessage({ code: 'auth/invalid-credential' }), 'Incorrect email or password. Please verify your credentials and try again.');
+  assert.equal(getFriendlyAuthErrorMessage('Some custom message'), 'Some custom message');
 });

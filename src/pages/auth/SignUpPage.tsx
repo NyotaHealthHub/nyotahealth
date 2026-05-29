@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Footer } from '../../components/layout/Footer.js';
 import { Header } from '../../components/layout/Header.js';
 import { useAuth } from '../../hooks/useAuth.js';
+import { getFriendlyAuthErrorMessage } from '../../lib/authErrors.js';
 
 export function SignUpPage() {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export function SignUpPage() {
       await signUp(email, password, role);
       navigate('/dashboard');
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Unable to create account.');
+      setError(getFriendlyAuthErrorMessage(caughtError));
     } finally {
       setBusy(false);
     }
