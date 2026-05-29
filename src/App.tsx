@@ -6,7 +6,9 @@ import { DashboardPage } from './pages/DashboardPage.js';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage.js';
 import { SignInPage } from './pages/auth/SignInPage.js';
 import { SignUpPage } from './pages/auth/SignUpPage.js';
-import { HomePage } from './pages/HomePage.js';
+import { HomePage } from './pages/HomePage.js'
+import { PatientDashboard } from './components/dashboard/PatientDashboard.js'
+import { DoctorDashboard } from './components/dashboard/DoctorDashboard.js';
 
 function RootRoute() {
   const { user, loading } = useAuth();
@@ -22,6 +24,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<RootRoute />} />
+      <Route path="/demo/patient" element={<PatientDashboard />} />
+      <Route path="/demo/doctor" element={<DoctorDashboard />} />
 
       <Route element={<PublicRoute />}>
         <Route path="/signin" element={<SignInPage />} />

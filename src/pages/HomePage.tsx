@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom';
 
 import { Footer } from '../components/layout/Footer.js';
 import { Header } from '../components/layout/Header.js';
 
 export function HomePage() {
+  const [showDemoSelector, setShowDemoSelector] = useState(false)
   const heroStats: Array<[string, string]> = [
     ['27%', 'faster follow-up'],
     ['3.4x', 'fewer missed tasks'],
@@ -37,14 +39,66 @@ export function HomePage() {
               Nyota Health gives care teams one responsive workspace for alerts, handoffs, and follow-up so patients never fall through the cracks.
             </p>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-5 font-bold text-white shadow-soft transition-colors hover:bg-brand-700" to="/signin">
-                Sign In or Sign Up
-              </Link>
-              <a className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-200 bg-white px-5 font-bold text-slate-900" href="#platform">
-                Explore the platform
-              </a>
-            </div>
+{showDemoSelector ? (
+              <div className="p-6 bg-slate-100 border border-slate-200 rounded-[28px] space-y-4 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">Explore Interactive Demo</h3>
+                  <button 
+                    onClick={() => setShowDemoSelector(false)}
+                    className="text-xs font-bold text-slate-500 hover:text-slate-950 transition-colors">
+                    ✕ Close
+                  </button>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Link
+                    className="p-4 bg-white border border-slate-200 hover:border-brand-600 rounded-2xl text-left hover:ring-4 hover:ring-brand-600/5 transition flex flex-col justify-between h-44"
+                    to="/demo/patient">
+                    <div>
+                      <span className="text-[9px] font-black uppercase bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded">Primary Client</span>
+                      <h4 className="text-base font-black text-slate-900 mt-2">Patient Dashboard</h4>
+                      <p className="text-[10px] leading-relaxed text-slate-500 mt-1">Monitor vitals, course refills, and calendar booking flows.</p>
+                    </div>
+                    <span className="text-brand-700 font-extrabold text-xs mt-3 block text-center">Launch Patient Tour →</span>
+                  </Link>
+
+                  <Link
+                    className="p-4 bg-white border border-slate-200 hover:border-brand-600 rounded-2xl text-left hover:ring-4 hover:ring-brand-600/5 transition flex flex-col justify-between h-44"
+                    to="/demo/doctor">
+                    <div>
+                      <span className="text-[9px] font-black uppercase bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded">Practitioner</span>
+                      <h4 className="text-base font-black text-slate-900 mt-2">Doctor Workspace</h4>
+                      <p className="text-[10px] leading-relaxed text-slate-500 mt-1">Review bookings, consult queues, KSTG audits, and override logs.</p>
+                    </div>
+                    <span className="text-brand-700 font-extrabold text-xs mt-3 block text-center">Launch Doctor Tour →</span>
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3 max-w-sm">
+                <button
+                  onClick={() => setShowDemoSelector(true)}
+                  className="w-full inline-flex min-h-12 items-center justify-center rounded-full bg-slate-900 hover:bg-slate-800 px-5 font-black text-white shadow-soft transition-all"
+                >
+                  ⚡ Launch Interactive Demo
+                </button>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Link
+                    className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-5 font-bold text-white shadow-soft transition hover:bg-brand-700 text-center"
+                    to="/signin"
+                  >
+                   Sign In
+                  </Link>
+                  <Link
+                    className="inline-flex min-h-12 items-center justify-center rounded-full border border-slate-200 bg-white px-5 font-bold text-slate-900 shadow-sm transition hover:bg-slate-50 text-center"
+                    to="/signup"
+                  >
+                   Sign Up
+                  </Link>
+                </div>
+              </div>
+            )}
 
             <dl className="mt-8 grid gap-3 sm:grid-cols-3">
               {heroStats.map(([value, label]) => (
