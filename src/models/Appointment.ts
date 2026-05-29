@@ -16,6 +16,7 @@ export interface IAppointment extends Document {
   durationMins: number;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
   bookedAt: Date;
+  bookingRef?: string;
   cancelledAt?: Date;
   cancellationReason?: string;
   rescheduleHistory?: IRescheduleEntry[];
@@ -80,6 +81,9 @@ const AppointmentSchema = new Schema<IAppointment>(
       required: true,
       enum: ['pending', 'confirmed', 'completed', 'cancelled', 'no_show'],
       default: 'pending'
+    },
+    bookingRef: {
+      type: String
     },
     bookedAt: {
       type: Date,

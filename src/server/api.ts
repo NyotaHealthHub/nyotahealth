@@ -9,6 +9,11 @@ import {
   Appointment,
   Consultation
 } from '../models/index.js';
+import {
+  Booking as DocBooking,
+  Doctor as DocDashboardDoctor
+} from '../models/doctor/index.js';
+import { doctorMemoryStore } from './doctorApi.js';
 
 // Explicit type-assertion to any to bypass complex Mongoose v9.x union types in NodeNext resolution
 const UserModel = User as any;
@@ -18,6 +23,8 @@ const DoctorAvailabilityModel = DoctorAvailability as any;
 const PatientModel = Patient as any;
 const AppointmentModel = Appointment as any;
 const ConsultationModel = Consultation as any;
+const DocBookingModel = DocBooking as any;
+const DocDashboardDoctorModel = DocDashboardDoctor as any;
 
 export const apiRouter = Router();
 
@@ -441,7 +448,27 @@ apiRouter.post('/patient/appointments', async (req: Request, res: Response) => {
       const availability = await DoctorAvailabilityModel.findOne({ doctorId, facilityId });
       const durationMins = availability?.slotDurationMins || 30;
 
-      // 3. Insert new appointment
+      // 3. Generate Booking Reference and link collections
+      const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const randomRef = Math.floor(10000 + Math.random() * 90000);
+      const bookingRef = `BK-${todayStr}-${randomRef}`;
+
+      // Find doctor's persistentId
+      const docObj = await DoctorModel.findById(doctorId);
+      const persistentDocId = docObj?.persistentId || 'NPR-20261';
+
+      // Create Booking Request document
+      await DocBookingModel.create({
+        bookingRef,
+        patientToken: patient.patientId || `PT-${todayStr}-${Math.floor(100 + Math.random() * 900)}`,
+        doctorId: persistentDocId,
+        requestedAt: new Date(),
+        scheduledFor: scheduledDate,
+        chiefComplaint: 'Routine Clinical Evaluation',
+        urgencyLevel: 'routine',
+        status: 'pending'
+      });
+
       const newAppt = await AppointmentModel.create({
         patientId: patient._id,
         doctorId,
@@ -450,6 +477,7 @@ apiRouter.post('/patient/appointments', async (req: Request, res: Response) => {
         scheduledAt: scheduledDate,
         durationMins,
         status: 'pending',
+        bookingRef,
         bookedAt: new Date()
       });
 
@@ -469,6 +497,23 @@ apiRouter.post('/patient/appointments', async (req: Request, res: Response) => {
         return;
       }
 
+      const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const randomRef = Math.floor(10000 + Math.random() * 90000);
+      const bookingRef = `BK-${todayStr}-${randomRef}`;
+
+      // Synchronize in-memory doctor bookings list
+      doctorMemoryStore.bookings.push({
+        _id: `bk-${Date.now()}`,
+        bookingRef,
+        patientToken: patient.patientId || `PT-${todayStr}-${Math.floor(100 + Math.random() * 900)}`,
+        doctorId: 'NPR-20261',
+        requestedAt: new Date(),
+        scheduledFor: scheduledDate,
+        chiefComplaint: 'Routine Clinical Evaluation',
+        urgencyLevel: 'routine',
+        status: 'pending'
+      });
+
       const durationMins = 30;
       const newAppt = {
         _id: `appt-${Date.now()}`,
@@ -479,6 +524,7 @@ apiRouter.post('/patient/appointments', async (req: Request, res: Response) => {
         scheduledAt: scheduledDate,
         durationMins,
         status: 'pending',
+        bookingRef,
         bookedAt: new Date()
       };
 

@@ -33,7 +33,7 @@ const AlertModel = GeospatialAlert as any;
 const UserModel = User as any;
 
 // Doctor Dashboard Memory Fallback Store
-const doctorMemoryStore = {
+export const doctorMemoryStore = {
   profile: {
     _id: 'doc-amina',
     persistentId: 'NPR-20261',
