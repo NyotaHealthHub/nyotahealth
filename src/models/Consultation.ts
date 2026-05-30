@@ -170,11 +170,10 @@ ConsultationSchema.index({ patientId: 1 });
 ConsultationSchema.index({ patientId: 1, createdAt: -1 });
 
 // Prevent updates to finalized consultations
-ConsultationSchema.pre('save', function (this: any, next: any) {
+ConsultationSchema.pre('save', function (this: any) {
   if (this.isModified('status') && this.status === 'finalized') {
     this.finalizedAt = new Date();
   }
-  next();
 });
 
 export const Consultation = mongoose.models.Consultation || model<IConsultation>('Consultation', ConsultationSchema);

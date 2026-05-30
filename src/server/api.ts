@@ -359,6 +359,7 @@ apiRouter.get('/patient/me', async (req: Request, res: Response) => {
     const patient = await getPatientContext(req);
     res.json({ success: true, patient });
   } catch (err) {
+    console.error('ERROR in /api/patient/me:', err);
     res.status(500).json({ error: err instanceof Error ? err.message : 'Internal Server Error' });
   }
 });

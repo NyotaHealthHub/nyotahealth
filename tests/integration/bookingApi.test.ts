@@ -56,9 +56,13 @@ void describe('ExpressJS Bookings REST API Integration Suite', () => {
     const doctorId = doctor._id;
     const facilityId = doctor.facilities[0]?._id || doctor.facilities[0];
 
-    // Define a unique scheduled time slot
-    const scheduledAt = new Date(Date.now() + 2 * 24 * 3600 * 1000); // 2 days from now
-    scheduledAt.setHours(10, 0, 0, 0); // Lock to 10:00:00
+    // Define a unique scheduled time slot that won't collide with past test runs
+    const randomDays = 2 + Math.floor(Math.random() * 1000); // 2 to 1002 days in the future
+    const randomHour = 8 + Math.floor(Math.random() * 10); // 8:00 to 18:00
+    const randomMinute = Math.floor(Math.random() * 2) * 30; // 0 or 30
+    const scheduledAt = new Date();
+    scheduledAt.setDate(scheduledAt.getDate() + randomDays);
+    scheduledAt.setHours(randomHour, randomMinute, 0, 0);
 
     // 3. POST /api/patient/appointments (Book New Appointment)
     const bookingPayload = {
@@ -125,9 +129,13 @@ void describe('ExpressJS Bookings REST API Integration Suite', () => {
     assert.equal(acceptData.encounter.status, 'awaiting');
 
     // 7. POST /api/doctor/bookings/:id/decline (Decline Workflow)
-    // Create another quick booking to test decline
-    const quickSlot = new Date(Date.now() + 3 * 24 * 3600 * 1000);
-    quickSlot.setHours(14, 0, 0, 0);
+    // Create another randomized quick booking to test decline without slot conflicts
+    const randomDaysDecline = 5 + Math.floor(Math.random() * 1000);
+    const randomHourDecline = 8 + Math.floor(Math.random() * 10);
+    const randomMinuteDecline = Math.floor(Math.random() * 2) * 30;
+    const quickSlot = new Date();
+    quickSlot.setDate(quickSlot.getDate() + randomDaysDecline);
+    quickSlot.setHours(randomHourDecline, randomMinuteDecline, 0, 0);
 
     const declineBookingResponse = await fetch(`${baseUrl}/api/patient/appointments`, {
       method: 'POST',

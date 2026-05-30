@@ -92,7 +92,7 @@ PatientSchema.virtual('fullName').get(function (this: IPatient) {
 });
 
 // Pre-save hook to auto-generate patientId in format NYT-XXXXX if not provided
-PatientSchema.pre('validate', function (this: any, next: any) {
+PatientSchema.pre('validate', function (this: any) {
   if (!this.patientId) {
     const chars = '0123456789';
     let randomNum = '';
@@ -101,7 +101,6 @@ PatientSchema.pre('validate', function (this: any, next: any) {
     }
     this.patientId = `NYT-${randomNum}`;
   }
-  next();
 });
 
 export const Patient = mongoose.models.Patient || model<IPatient>('Patient', PatientSchema);

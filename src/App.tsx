@@ -7,6 +7,7 @@ import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage.js';
 import { SignInPage } from './pages/auth/SignInPage.js';
 import { SignUpPage } from './pages/auth/SignUpPage.js';
 import { HomePage } from './pages/HomePage.js'
+import { DemoPage } from './pages/DemoPage.js'
 import { PatientDashboard } from './components/dashboard/PatientDashboard.js'
 import { DoctorDashboard } from './components/dashboard/DoctorDashboard.js';
 
@@ -24,6 +25,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<RootRoute />} />
+      <Route path="/demo" element={<DemoPage />} />
       <Route path="/demo/patient" element={<PatientDashboard />} />
       <Route path="/demo/doctor" element={<DoctorDashboard />} />
 
