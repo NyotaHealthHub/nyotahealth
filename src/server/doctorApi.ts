@@ -248,12 +248,175 @@ async function getPatientContext(req: Request): Promise<any> {
   }
 }
 
+async function seedLiveDoctorDemo(persistentId: string): Promise<void> {
+  if (!isMongoConnected()) return;
+  try {
+    const bookingCount = await BookingModel.countDocuments({ doctorId: persistentId });
+    if (bookingCount === 0) {
+      // Seed Patient
+      let patientObj = await PatientModel.findOne({ patientToken: 'PT-20260515-088' });
+      if (!patientObj) {
+        await PatientModel.create({
+          patientToken: 'PT-20260515-088',
+          dateOfBirth: new Date('1995-10-15'),
+          sex: 'male',
+          county: 'Nairobi',
+          subCounty: 'Ngong'
+        });
+      }
+
+      // Seed Pending Booking
+      await BookingModel.create({
+        bookingRef: 'BK-20260528-001',
+        patientToken: 'PT-20260515-088',
+        doctorId: persistentId,
+        requestedAt: new Date('2026-05-28T09:00:00Z'),
+        scheduledFor: new Date('2026-05-28T10:00:00Z'),
+        chiefComplaint: 'Persistent headache, high fever, and severe shivering for 3 days.',
+        urgencyLevel: 'urgent',
+        submittedVitals: {
+          temperatureCelsius: 38.9,
+          bloodPressureSystolic: 122,
+          bloodPressureDiastolic: 81,
+          pulseRate: 92,
+          weightKg: 68
+        },
+        patientNotes: 'Started after a recent trip to Kisumu. Shivers are worst in the evening.',
+        status: 'pending'
+      });
+
+      // Seed Accepted/Awaiting Encounter & Booking
+      await BookingModel.create({
+        bookingRef: 'BK-20260528-002',
+        patientToken: 'PT-20260520-112',
+        doctorId: persistentId,
+        requestedAt: new Date('2026-05-28T10:00:00Z'),
+        scheduledFor: new Date('2026-05-28T14:30:00Z'),
+        chiefComplaint: 'Severe cough, chest tightness on breathing, and short of breath.',
+        urgencyLevel: 'urgent',
+        submittedVitals: {
+          temperatureCelsius: 37.8,
+          bloodPressureSystolic: 115,
+          bloodPressureDiastolic: 75,
+          pulseRate: 88,
+          weightKg: 72
+        },
+        patientNotes: 'Feels tight in chest.',
+        status: 'accepted'
+      });
+
+      await EncounterModel.create({
+        encounterId: 'ENC-20260528-876',
+        bookingRef: 'BK-20260528-002',
+        patientToken: 'PT-20260520-112',
+        doctorId: persistentId,
+        status: 'awaiting',
+        submittedVitals: {
+          temperatureCelsius: 37.8,
+          bloodPressureSystolic: 115,
+          bloodPressureDiastolic: 75,
+          pulseRate: 88,
+          weightKg: 72
+        },
+        chiefComplaint: 'Severe cough, chest tightness on breathing, and short of breath.',
+        hasOverride: false,
+        createdAt: new Date() // Force current date so it shows up in Today's Encounter Queue
+      });
+
+      // Seed GeospatialAlert
+      const alertExists = await AlertModel.findOne({ alertId: 'AL-KisumuKisii-Kisumu' });
+      if (!alertExists) {
+        await AlertModel.create({
+          alertId: 'AL-KisumuKisii-Kisumu',
+          condition: 'Malaria Outbreak Alert',
+          county: 'Nairobi',
+          subCounty: 'Ngong',
+          caseTrend: 'spike',
+          caseCount: 142,
+          isActive: true,
+          issuedAt: new Date('2026-05-27T08:00:00Z'),
+          expiresAt: new Date('2026-06-10T17:00:00Z')
+        });
+      }
+
+      // Seed Earnings & Analytics
+      const earningsExists = await EarningsModel.findOne({ doctorId: persistentId });
+      if (!earningsExists) {
+        await EarningsModel.create({
+          doctorId: persistentId,
+          entries: [
+            {
+              _id: new mongoose.Types.ObjectId(),
+              encounterId: 'ENC-20260525-442',
+              patientToken: 'PT-20260510-332',
+              serviceDate: new Date('2026-05-25T14:30:00Z'),
+              amountDue: 10000,
+              currency: 'KES',
+              paymentStatus: 'paid',
+              paidAt: new Date('2026-05-26T09:00:00Z')
+            },
+            {
+              _id: new mongoose.Types.ObjectId(),
+              encounterId: 'ENC-20260524-119',
+              patientToken: 'PT-20260512-876',
+              serviceDate: new Date('2026-05-24T11:00:00Z'),
+              amountDue: 10000,
+              currency: 'KES',
+              paymentStatus: 'paid',
+              paidAt: new Date('2026-05-25T09:00:00Z')
+            }
+          ],
+          summary: {
+            totalEarnedThisMonth: 120000,
+            totalPending: 10000,
+            totalEarnedAllTime: 1200000
+          }
+        });
+      }
+
+      const analyticsExists = await AnalyticsModel.findOne({ doctorId: persistentId });
+      if (!analyticsExists) {
+        await AnalyticsModel.create({
+          doctorId: persistentId,
+          latest: {
+            totalEncounters: 124,
+            finalisedEncounters: 120,
+            cancelledEncounters: 4,
+            kstgAdherenceRate: 0.94,
+            overrideCount: 7,
+            averageEncounterDurationMins: 14,
+            safetyStatusBreakdown: { stable: 85, monitor: 25, highRisk: 8, critical: 2 },
+            topConditions: [
+              { condition: 'Malaria', count: 42 },
+              { condition: 'Upper RTI', count: 31 },
+              { condition: 'Hypertension', count: 18 },
+              { condition: 'Pneumonia', count: 12 },
+              { condition: 'Diabetes', count: 7 }
+            ]
+          },
+          trend: [
+            { date: 'May 1', total: 4, finalised: 4, adherence: 100 },
+            { date: 'May 5', total: 6, finalised: 5, adherence: 83 },
+            { date: 'May 10', total: 5, finalised: 5, adherence: 100 },
+            { date: 'May 15', total: 8, finalised: 7, adherence: 88 },
+            { date: 'May 20', total: 7, finalised: 6, adherence: 85 },
+            { date: 'May 25', total: 9, finalised: 9, adherence: 100 }
+          ]
+        });
+      }
+    }
+  } catch (err) {
+    console.error('Failed to seed live doctor demo:', err);
+  }
+}
+
 // 1. GET /api/doctor/profile
 doctorApiRouter.get('/doctor/profile', async (req: Request, res: Response) => {
   try {
     const persistentId = (req.headers['x-doctor-id'] as string) || 'NPR-20261';
 
     if (isMongoConnected()) {
+      await seedLiveDoctorDemo(persistentId);
       let doctor = await DoctorModel.findOne({ persistentId });
       if (!doctor) {
         doctor = await DoctorModel.create({
@@ -284,6 +447,7 @@ doctorApiRouter.get('/doctor/bookings', async (req: Request, res: Response) => {
     const doctorId = (req.headers['x-doctor-id'] as string) || 'NPR-20261';
 
     if (isMongoConnected()) {
+      await seedLiveDoctorDemo(doctorId);
       const bookings = await bookingService.getPendingRequests(doctorId);
       res.json({ success: true, bookings });
     } else {

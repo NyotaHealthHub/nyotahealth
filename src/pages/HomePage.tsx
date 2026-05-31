@@ -39,42 +39,6 @@ export function HomePage() {
               Nyota Health gives care teams one responsive workspace for alerts, handoffs, and follow-up so patients never fall through the cracks.
             </p>
 
-{showDemoSelector ? (
-              <div className="p-6 bg-slate-100 border border-slate-200 rounded-[28px] space-y-4 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">Explore Interactive Demo</h3>
-                  <button 
-                    onClick={() => setShowDemoSelector(false)}
-                    className="text-xs font-bold text-slate-500 hover:text-slate-950 transition-colors">
-                    ✕ Close
-                  </button>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Link
-                    className="p-4 bg-white border border-slate-200 hover:border-brand-600 rounded-2xl text-left hover:ring-4 hover:ring-brand-600/5 transition flex flex-col justify-between h-44"
-                    to="/demo/patient">
-                    <div>
-                      <span className="text-[9px] font-black uppercase bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded">Primary Client</span>
-                      <h4 className="text-base font-black text-slate-900 mt-2">Patient Dashboard</h4>
-                      <p className="text-[10px] leading-relaxed text-slate-500 mt-1">Monitor vitals, course refills, and calendar booking flows.</p>
-                    </div>
-                    <span className="text-brand-700 font-extrabold text-xs mt-3 block text-center">Launch Patient Tour →</span>
-                  </Link>
-
-                  <Link
-                    className="p-4 bg-white border border-slate-200 hover:border-brand-600 rounded-2xl text-left hover:ring-4 hover:ring-brand-600/5 transition flex flex-col justify-between h-44"
-                    to="/demo/doctor">
-                    <div>
-                      <span className="text-[9px] font-black uppercase bg-brand-50 text-brand-700 px-1.5 py-0.5 rounded">Practitioner</span>
-                      <h4 className="text-base font-black text-slate-900 mt-2">Doctor Workspace</h4>
-                      <p className="text-[10px] leading-relaxed text-slate-500 mt-1">Review bookings, consult queues, KSTG audits, and override logs.</p>
-                    </div>
-                    <span className="text-brand-700 font-extrabold text-xs mt-3 block text-center">Launch Doctor Tour →</span>
-                  </Link>
-                </div>
-              </div>
-            ) : (
               <div className="flex flex-col gap-3 max-w-sm">
                 <button
                   onClick={() => setShowDemoSelector(true)}
@@ -96,7 +60,52 @@ export function HomePage() {
                  Sign Up
                 </Link>
               </div>
-            )}
+
+              {showDemoSelector && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fade-in">
+                  <div className="relative w-full max-w-2xl rounded-[32px] border border-slate-200 bg-white p-6 shadow-2xl transition-all sm:p-8">
+                    <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-4">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand-700">Explore Interactive Playgrounds</p>
+                        <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 mt-1">Select Demo Persona</h3>
+                      </div>
+                      <button 
+                        onClick={() => setShowDemoSelector(false)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition-colors">
+                        ✕
+                      </button>
+                    </div>
+                    
+                    <p className="text-sm font-medium text-slate-600 mb-6">
+                      Nyota Health coordinates clinical tasks smoothly. Experience the workflows as a primary patient or verified medical doctor.
+                    </p>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <Link
+                        className="p-5 bg-slate-50 border border-slate-200 hover:border-brand-600 rounded-2xl text-left hover:ring-4 hover:ring-brand-600/5 transition flex flex-col justify-between h-48 group"
+                        to="/demo/patient">
+                        <div>
+                          <span className="text-[10px] font-black uppercase bg-brand-100 text-brand-800 px-2 py-0.5 rounded">Primary Client</span>
+                          <h4 className="text-lg font-black text-slate-900 mt-3 group-hover:text-brand-700 transition-colors">Patient Dashboard</h4>
+                          <p className="text-xs leading-relaxed text-slate-500 mt-1.5">Monitor vitals, prescriptions, refills, and calendar booking flows.</p>
+                        </div>
+                        <span className="text-brand-700 font-extrabold text-xs mt-3 block text-right group-hover:translate-x-1 transition-transform">Launch Patient Tour →</span>
+                      </Link>
+
+                      <Link
+                        className="p-5 bg-slate-50 border border-slate-200 hover:border-brand-600 rounded-2xl text-left hover:ring-4 hover:ring-brand-600/5 transition flex flex-col justify-between h-48 group"
+                        to="/demo/doctor">
+                        <div>
+                          <span className="text-[10px] font-black uppercase bg-brand-100 text-brand-800 px-2 py-0.5 rounded">Practitioner</span>
+                          <h4 className="text-lg font-black text-slate-900 mt-3 group-hover:text-brand-700 transition-colors">Doctor Workspace</h4>
+                          <p className="text-xs leading-relaxed text-slate-500 mt-1.5">Review bookings, consult queues, KSTG audits, and override logs.</p>
+                        </div>
+                        <span className="text-brand-700 font-extrabold text-xs mt-3 block text-right group-hover:translate-x-1 transition-transform">Launch Doctor Tour →</span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
 
             <dl className="mt-8 grid gap-3 sm:grid-cols-3">
               {heroStats.map(([value, label]) => (

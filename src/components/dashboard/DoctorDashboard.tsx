@@ -380,23 +380,23 @@ export function DoctorDashboard() {
                               )}
                             </div>
 
-                            <div className="flex items-center gap-2">
-                              {['awaiting', 'in_progress'].includes(appt.status) && (
-                                <>
-                                  <button
-                                    onClick={() => handleOpenEncounter(appt.encounterId)}
-                                    className="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-2 px-5 rounded-full transition shadow-sm"
-                                  >
-                                    Open Workspace
-                                  </button>
-                                  <button
-                                    onClick={() => setCancellingEncounterId(appt.encounterId)}
-                                    className="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs py-2 px-4 rounded-full transition"
-                                  >
-                                    Cancel
-                                  </button>
-                                </>
-                              )}
+                             <div className="flex items-center gap-2">
+                               {['awaiting', 'in_progress'].includes(appt.status) && (
+                                 <>
+                                   <button
+                                     onClick={() => handleOpenEncounter(appt.encounterId)}
+                                     className="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-2 px-5 rounded-full transition shadow-sm"
+                                   >
+                                     {appt.status === 'awaiting' ? 'Start Consultation' : 'Open Workspace'}
+                                   </button>
+                                   <button
+                                     onClick={() => setCancellingEncounterId(appt.encounterId)}
+                                     className="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs py-2 px-4 rounded-full transition"
+                                   >
+                                     Cancel
+                                   </button>
+                                 </>
+                               )}
                               {appt.status === 'finalised' && (
                                 <span className="text-xs font-black text-emerald-700 flex items-center gap-1">Sealed & Locked ✓</span>
                               )}
