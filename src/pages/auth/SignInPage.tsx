@@ -32,32 +32,32 @@ export function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
       <Header variant="auth" />
 
       <main className="mx-auto grid w-[min(1120px,calc(100%-16px))] min-h-[calc(100vh-180px)] place-items-center py-6">
-        <section className="w-full max-w-xl rounded-[32px] border border-slate-200 bg-white/85 p-6 shadow-soft backdrop-blur-md sm:p-8">
+        <section className="theme-card w-full max-w-xl p-6 sm:p-8 backdrop-blur-md bg-white/85 dark:bg-slate-900/85">
           <p className="mb-3 text-sm font-bold uppercase tracking-[0.08em] text-brand-700">Access</p>
-          <h1 className="text-3xl font-extrabold tracking-[-0.05em] text-slate-900 sm:text-4xl">Sign in to your account</h1>
-          <p className="mt-3 text-slate-600">Use your email and password to access your workspace.</p>
+          <h1 className="theme-heading text-3xl sm:text-4xl">Sign in to your account</h1>
+          <p className="theme-paragraph mt-3 text-sm">Use your email and password to access your workspace.</p>
 
           <form className="mt-7 grid gap-4" onSubmit={handleSubmit}>
-            <label className="grid gap-2 text-sm font-semibold text-slate-700">
+            <label className="grid gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
               Email
               <input
                 type="email"
-                className="min-h-12 rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10"
+                className="theme-input"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
               />
             </label>
 
-            <label className="grid gap-2 text-sm font-semibold text-slate-700">
+            <label className="grid gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
               Password
               <input
                 type="password"
-                className="min-h-12 rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10"
+                className="theme-input"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="••••••••"
@@ -65,22 +65,22 @@ export function SignInPage() {
             </label>
 
             {error ? <p className="m-0 text-sm font-semibold text-rose-700">{error}</p> : null}
-            <p className="m-0 text-sm text-slate-600" aria-live="polite">
+            <p className="m-0 text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
               {status}
             </p>
 
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-5 font-bold text-white shadow-soft transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="theme-btn-primary"
             >
               {busy ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
 
           <div className="mt-6 flex flex-wrap gap-3 text-sm font-semibold">
-            <Link className="text-brand-700 hover:text-brand-600" to="/signup">Create account</Link>
-            <Link className="text-slate-600 hover:text-slate-900" to="/forgot-password">Forgot password?</Link>
+            <Link className="text-brand-700 hover:text-brand-600 dark:text-brand-400 dark:hover:text-brand-300" to="/signup">Create account</Link>
+            <Link className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200" to="/forgot-password">Forgot password?</Link>
           </div>
         </section>
       </main>

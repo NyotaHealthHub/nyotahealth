@@ -7,12 +7,17 @@
     color-scheme: light;
   }
 
+  html.dark {
+    color-scheme: dark;
+  }
+
   * {
     box-sizing: border-box;
   }
 
   html {
     scroll-behavior: smooth;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   body {
@@ -22,6 +27,14 @@
     background:
       radial-gradient(circle at top, rgba(15, 124, 127, 0.14), transparent 32%),
       linear-gradient(180deg, #ffffff 0%, #f6f8fb 100%);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  html.dark body {
+    @apply bg-slate-950 text-slate-50;
+    background:
+      radial-gradient(circle at top, rgba(15, 124, 127, 0.25), transparent 40%),
+      linear-gradient(180deg, #090d16 0%, #020617 100%);
   }
 
   body::before {
@@ -37,6 +50,11 @@
     background-position: center top;
     background-size: cover;
     opacity: 0.18;
+    transition: opacity 0.3s ease;
+  }
+
+  html.dark body::before {
+    opacity: 0.06;
   }
 
   a {
@@ -57,5 +75,69 @@
 @layer components {
   .shadow-soft {
     box-shadow: 0 24px 60px rgba(16, 35, 63, 0.12);
+  }
+
+  html.dark .shadow-soft {
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Condensed System Themes */
+  .theme-card {
+    @apply bg-white border border-slate-200/80 rounded-[24px] p-5 shadow-soft transition-all duration-300;
+    @apply dark:bg-slate-900/90 dark:border-slate-800/80;
+  }
+
+  .theme-card-hover {
+    @apply hover:border-brand-600 hover:ring-4 hover:ring-brand-600/5 dark:hover:border-brand-500 dark:hover:ring-brand-500/10 cursor-pointer;
+  }
+
+  .theme-input {
+    @apply min-h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-slate-900 outline-none transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 font-medium;
+    @apply dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-brand-500 dark:focus:ring-brand-500/15;
+  }
+
+  .theme-btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full bg-brand-600 px-6 font-bold text-white shadow-soft transition-all duration-200 hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply dark:bg-brand-600 dark:hover:bg-brand-500;
+  }
+
+  .theme-btn-secondary {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full border border-slate-200 bg-white px-6 font-bold text-slate-700 shadow-sm transition-all duration-200 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white;
+  }
+
+  .theme-btn-danger {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full bg-rose-50 border border-rose-100 px-6 font-bold text-rose-700 shadow-sm transition-all duration-200 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply dark:bg-rose-950/30 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-900/40 dark:hover:text-rose-300;
+  }
+
+  /* Type Condensers */
+  .theme-heading {
+    @apply text-slate-900 dark:text-slate-50 font-extrabold tracking-[-0.03em];
+  }
+
+  .theme-paragraph {
+    @apply text-slate-600 dark:text-slate-300 leading-relaxed font-semibold;
+  }
+
+  .theme-muted {
+    @apply text-slate-500 dark:text-slate-400 leading-normal font-medium;
+  }
+
+  /* Safety Badges */
+  .theme-badge-stable {
+    @apply bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/50;
+  }
+
+  .theme-badge-monitor {
+    @apply bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900/50;
+  }
+
+  .theme-badge-high {
+    @apply bg-orange-50 text-orange-800 border border-orange-200 dark:bg-orange-950/30 dark:text-orange-400 dark:border-orange-900/50;
+  }
+
+  .theme-badge-critical {
+    @apply bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50;
   }
 }
