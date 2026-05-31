@@ -30,7 +30,8 @@ export function DoctorDashboard() {
     modifyEncounter,
     finaliseEncounter,
     cancelEncounter,
-    logOverride
+    logOverride,
+    cancelLastQueuedJob
   } = useDoctorStore();
 
   // Local UI Navigation States
@@ -180,10 +181,10 @@ export function DoctorDashboard() {
 
   // Vitals Highlight
   const getVitalHighlight = (val: number, name: string) => {
-    if (name === 'temp' && (val < 36.1 || val > 37.2)) return 'bg-rose-50 text-rose-800 border-rose-200';
-    if (name === 'systolic' && (val < 90 || val > 120)) return 'bg-rose-50 text-rose-800 border-rose-200';
-    if (name === 'pulse' && (val < 60 || val > 100)) return 'bg-rose-50 text-rose-800 border-rose-200';
-    return 'bg-slate-50 border-slate-200';
+    if (name === 'temp' && (val < 36.1 || val > 37.2)) return 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50';
+    if (name === 'systolic' && (val < 90 || val > 120)) return 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50';
+    if (name === 'pulse' && (val < 60 || val > 100)) return 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50';
+    return 'bg-slate-50 border-slate-200 dark:bg-slate-950 dark:border-slate-800';
   };
 
   // Safety status visuals mapping
@@ -252,15 +253,15 @@ export function DoctorDashboard() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-4 py-6">
+      <main className="max-w-6xl mx-auto px-4 py-6 dark:text-slate-100 transition-colors duration-300">
         {errorMsg && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-sm">
+          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-sm dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/50">
             ⚠️ {errorMsg}
           </div>
         )}
 
         {/* Tab switcher */}
-        <div className="grid grid-cols-4 gap-2 bg-slate-200 p-1 rounded-2xl mb-6">
+        <div className="grid grid-cols-4 gap-2 bg-slate-200 dark:bg-slate-800 p-1 rounded-2xl mb-6">
           {(['queue', 'analytics', 'earnings', 'overrides'] as const).map((tab) => (
             <button
               key={tab}
@@ -270,8 +271,8 @@ export function DoctorDashboard() {
               }}
               className={`py-3 text-xs md:text-sm font-black uppercase tracking-wider rounded-xl transition ${
                 activeTab === tab
-                  ? 'bg-slate-900 text-white shadow'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                  ? 'bg-slate-900 dark:bg-slate-950 text-white shadow'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/50'
               }`}
             >
               {tab === 'queue' ? 'Queue & Workspace' : tab}
@@ -285,32 +286,32 @@ export function DoctorDashboard() {
             {!activeEncounterId ? (
               <div className="grid lg:grid-cols-3 gap-6">
                 {/* Booking Requests Panel */}
-                <section className="lg:col-span-1 bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm space-y-4">
-                  <div className="border-b border-slate-100 pb-2">
-                    <h2 className="text-base font-black uppercase text-slate-800">Booking Requests</h2>
-                    <p className="text-xs text-slate-500 font-medium">Verify pending bookings and returning patient status.</p>
+                <section className="lg:col-span-1 theme-card space-y-4">
+                  <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
+                    <h2 className="theme-heading text-base uppercase">Booking Requests</h2>
+                    <p className="theme-muted text-xs font-medium">Verify pending bookings and returning patient status.</p>
                   </div>
 
                   {bookings.length > 0 ? (
                     <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
                       {bookings.map((booking) => (
-                        <article key={booking._id} className="p-4 rounded-2xl border border-slate-100 bg-slate-50 space-y-2">
+                        <article key={booking._id} className="p-4 rounded-2xl border border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-950 space-y-2 shadow-sm">
                           <div className="flex items-center justify-between">
-                            <strong className="text-xs font-black text-slate-800 bg-slate-200 px-2 py-0.5 rounded tracking-wide">{booking.patientToken}</strong>
+                            <strong className="text-xs font-black text-slate-800 dark:text-slate-200 bg-slate-200 dark:bg-slate-800 px-2 py-0.5 rounded tracking-wide">{booking.patientToken}</strong>
                             {booking.isReturningPatient && (
-                              <span className="bg-brand-50 text-brand-800 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+                              <span className="bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
                                 Returning Patient
                               </span>
                             )}
                           </div>
-                          <p className="text-xs font-medium text-slate-600 leading-relaxed italic">"Complaint: {booking.chiefComplaint}"</p>
-                          <p className="text-xs text-brand-800 font-bold">
+                          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed italic">"Complaint: {booking.chiefComplaint}"</p>
+                          <p className="text-xs text-brand-800 dark:text-brand-400 font-bold">
                             Date: {new Date(booking.scheduledFor).toLocaleString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
                           </p>
-                          <div className="flex items-center gap-2 pt-2 border-t border-slate-200/60">
+                          <div className="flex items-center gap-2 pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
                             <button
                               onClick={() => acceptBooking(doctorId, booking._id)}
-                              className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2 rounded-full transition"
+                              className="flex-1 bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-slate-200 font-bold text-xs py-2 rounded-full transition shadow-sm"
                             >
                               Accept
                             </button>
@@ -319,7 +320,7 @@ export function DoctorDashboard() {
                                 setDecliningBookingId(booking._id);
                                 setDeclineReasonText('');
                               }}
-                              className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs py-2 rounded-full transition"
+                              className="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-900/40 font-bold text-xs py-2 rounded-full transition"
                             >
                               Decline
                             </button>
@@ -333,34 +334,34 @@ export function DoctorDashboard() {
                 </section>
 
                 {/* Encounter Queue */}
-                <section className="lg:col-span-2 bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm space-y-4">
-                  <div className="border-b border-slate-100 pb-2">
-                    <h2 className="text-base font-black uppercase text-slate-800">Today's Encounter Queue</h2>
-                    <p className="text-xs text-slate-500 font-medium">Chronological consultation list of today's accepted encounters.</p>
+                <section className="lg:col-span-2 theme-card space-y-4">
+                  <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
+                    <h2 className="theme-heading text-base uppercase">Today's Encounter Queue</h2>
+                    <p className="theme-muted text-xs font-medium">Chronological consultation list of today's accepted encounters.</p>
                   </div>
 
                   {encounters.length > 0 ? (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
                       {encounters.map((appt) => {
                         const statusColors = {
-                          awaiting: 'bg-slate-100 text-slate-800 border-slate-200',
-                          in_progress: 'bg-brand-50 text-brand-800 border-brand-200',
-                          finalised: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-                          cancelled: 'bg-rose-50 text-rose-800 border-rose-200'
+                          awaiting: 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-850 dark:text-slate-300 dark:border-slate-800',
+                          in_progress: 'bg-brand-50 text-brand-800 border-brand-200 dark:bg-brand-950/30 dark:text-brand-300 dark:border-brand-900/50',
+                          finalised: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900/50',
+                          cancelled: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50'
                         };
 
                         const safetyStatusColor = appt.safetyStatus ? {
-                          STABLE: 'bg-emerald-100 text-emerald-900',
-                          MONITOR: 'bg-amber-100 text-amber-900',
-                          HIGH_RISK: 'bg-orange-100 text-orange-900',
-                          CRITICAL: 'bg-rose-100 text-rose-900'
+                          STABLE: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-400',
+                          MONITOR: 'bg-amber-100 text-amber-900 dark:bg-amber-950/30 dark:text-amber-400',
+                          HIGH_RISK: 'bg-orange-100 text-orange-900 dark:bg-orange-950/30 dark:text-orange-400',
+                          CRITICAL: 'bg-rose-100 text-rose-900 dark:bg-rose-950/30 dark:text-rose-400'
                         }[appt.safetyStatus] : '';
 
                         return (
                           <article key={appt._id} className="py-4 first:pt-0 last:pb-0 flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div className="space-y-1.5">
                               <div className="flex flex-wrap items-center gap-2">
-                                <strong className="text-sm font-black text-slate-900">{appt.patientToken}</strong>
+                                <strong className="text-sm font-black text-slate-900 dark:text-white">{appt.patientToken}</strong>
                                 <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase ${statusColors[appt.status]}`}>
                                   {appt.status.replace('_', ' ')}
                                 </span>
@@ -370,11 +371,11 @@ export function DoctorDashboard() {
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-slate-600 font-semibold leading-relaxed">
-                                Chief Complaint: <strong className="text-slate-800">"{appt.chiefComplaint || 'No Complaint'}"</strong>
+                              <p className="text-xs text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">
+                                Chief Complaint: <strong className="text-slate-800 dark:text-slate-100">"{appt.chiefComplaint || 'No Complaint'}"</strong>
                               </p>
                               {appt.submittedVitals && (
-                                <p className="text-[11px] text-slate-500 font-medium">
+                                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                                   Vitals: Temp: {appt.submittedVitals.temperatureCelsius || '--'}°C · BP: {appt.submittedVitals.bloodPressureSystolic || '--'}/{appt.submittedVitals.bloodPressureDiastolic || '--'} mmHg · Pulse: {appt.submittedVitals.pulseRate || '--'} bpm
                                 </p>
                               )}
@@ -391,7 +392,7 @@ export function DoctorDashboard() {
                                    </button>
                                    <button
                                      onClick={() => setCancellingEncounterId(appt.encounterId)}
-                                     className="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs py-2 px-4 rounded-full transition"
+                                     className="bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-900/40 font-bold text-xs py-2 px-4 rounded-full transition"
                                    >
                                      Cancel
                                    </button>
@@ -416,15 +417,15 @@ export function DoctorDashboard() {
             ) : (
               /* Encounter Workspace */
               <div className="space-y-6">
-                <div className="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm flex items-center justify-between">
+                <div className="theme-card flex items-center justify-between">
                   <div className="space-y-1">
-                    <span className="bg-brand-50 text-brand-800 text-[10px] font-black px-2.5 py-0.5 rounded uppercase tracking-widest">Active Encounter Workspace</span>
-                    <h2 className="text-xl font-black text-slate-900 mt-1">Patient Encounter: {activeEncounter?.patientToken}</h2>
-                    <p className="text-xs text-slate-500 font-semibold">Reference: {activeEncounter?.encounterId} · Booking Ref: {activeEncounter?.bookingRef}</p>
+                    <span className="bg-brand-50 dark:bg-brand-950/40 text-brand-800 dark:text-brand-300 text-[10px] font-black px-2.5 py-0.5 rounded uppercase tracking-widest">Active Encounter Workspace</span>
+                    <h2 className="theme-heading text-xl mt-1">Patient Encounter: {activeEncounter?.patientToken}</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">Reference: {activeEncounter?.encounterId} · Booking Ref: {activeEncounter?.bookingRef}</p>
                   </div>
                   <button
                     onClick={() => setActiveEncounterId(null)}
-                    className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-black text-xs py-2.5 px-6 rounded-full transition"
+                    className="theme-btn-secondary text-xs min-h-10 py-1 px-5"
                   >
                     ← Close Workspace
                   </button>
@@ -433,93 +434,93 @@ export function DoctorDashboard() {
                 <div className="grid lg:grid-cols-3 gap-6">
                   <div className="lg:col-span-2 space-y-6">
                     {/* Read-Only Patient Submission Panel */}
-                    <article className="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm space-y-4">
-                      <h3 className="text-sm font-black uppercase text-slate-800 border-b border-slate-100 pb-2">Patient Submission</h3>
+                    <article className="theme-card space-y-4">
+                      <h3 className="theme-heading text-sm uppercase border-b border-slate-100 dark:border-slate-800 pb-2">Patient Submission</h3>
                       
                       <div className="space-y-2">
-                        <p className="text-sm font-semibold text-slate-600">Chief Complaint: <strong className="text-slate-900">"{activeEncounter?.chiefComplaint}"</strong></p>
+                        <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">Chief Complaint: <strong className="text-slate-900 dark:text-white">"{activeEncounter?.chiefComplaint}"</strong></p>
                         {activeEncounter?.submittedVitals && (
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                             <div className={`p-3 rounded-xl border text-center ${getVitalHighlight(activeEncounter.submittedVitals.temperatureCelsius || 0, 'temp')}`}>
-                              <span className="block text-[10px] font-bold text-slate-500 uppercase">Temperature</span>
-                              <strong className="text-base font-black block mt-0.5">{activeEncounter.submittedVitals.temperatureCelsius}°C</strong>
+                              <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Temperature</span>
+                              <strong className="theme-heading text-base block mt-0.5">{activeEncounter.submittedVitals.temperatureCelsius}°C</strong>
                             </div>
-                            <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center">
-                              <span className="block text-[10px] font-bold text-slate-500 uppercase">Blood Pressure</span>
-                              <strong className="text-base font-black block mt-0.5">
+                            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-center text-slate-800 dark:text-slate-200">
+                              <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Blood Pressure</span>
+                              <strong className="theme-heading text-base block mt-0.5">
                                 {activeEncounter.submittedVitals.bloodPressureSystolic}/{activeEncounter.submittedVitals.bloodPressureDiastolic}
                               </strong>
                             </div>
                             <div className={`p-3 rounded-xl border text-center ${getVitalHighlight(activeEncounter.submittedVitals.pulseRate || 0, 'pulse')}`}>
-                              <span className="block text-[10px] font-bold text-slate-500 uppercase">Pulse Rate</span>
-                              <strong className="text-base font-black block mt-0.5">{activeEncounter.submittedVitals.pulseRate} bpm</strong>
+                              <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Pulse Rate</span>
+                              <strong className="theme-heading text-base block mt-0.5">{activeEncounter.submittedVitals.pulseRate} bpm</strong>
                             </div>
-                            <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 text-center">
-                              <span className="block text-[10px] font-bold text-slate-500 uppercase">Weight</span>
-                              <strong className="text-base font-black block mt-0.5">{activeEncounter.submittedVitals.weightKg} kg</strong>
+                            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-center text-slate-800 dark:text-slate-200">
+                              <span className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Weight</span>
+                              <strong className="theme-heading text-base block mt-0.5">{activeEncounter.submittedVitals.weightKg} kg</strong>
                             </div>
                           </div>
                         )}
                         {activeEncounter?.patientNotes && (
-                          <p className="text-xs font-semibold text-slate-500 pt-1">Patient notes: <span className="text-slate-800 italic">"{activeEncounter.patientNotes}"</span></p>
+                          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 pt-1">Patient notes: <span className="text-slate-800 dark:text-slate-200 italic">"{activeEncounter.patientNotes}"</span></p>
                         )}
                       </div>
                     </article>
 
                     {/* SOAP Note Panel */}
-                    <section className="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm space-y-4">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                        <h3 className="text-sm font-black uppercase text-slate-800">SOAP Note Editor</h3>
+                    <section className="theme-card space-y-4">
+                      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                        <h3 className="theme-heading text-sm uppercase">SOAP Note Editor</h3>
                         {activeEncounter?.soapNote?.editedByDoctor && (
-                          <span className="text-[10px] bg-slate-100 text-slate-700 font-extrabold px-2.5 py-1 rounded-full uppercase">Edited by Doctor</span>
+                          <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-extrabold px-2.5 py-1 rounded-full uppercase">Edited by Doctor</span>
                         )}
                       </div>
 
                       <div className="grid gap-4">
-                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900">
+                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900 dark:text-brand-400">
                           Subjective
                           <textarea
-                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-800 outline-none transition focus:border-brand-600"
+                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-3 font-semibold text-slate-800 dark:text-slate-100 outline-none transition focus:border-brand-600 dark:focus:border-brand-500"
                             value={soapSubjective}
                             onChange={(e) => setSoapSubjective(e.target.value)}
                           />
                         </label>
-                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900">
+                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900 dark:text-brand-400">
                           Objective
                           <textarea
-                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-800 outline-none transition focus:border-brand-600"
+                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-3 font-semibold text-slate-800 dark:text-slate-100 outline-none transition focus:border-brand-600 dark:focus:border-brand-500"
                             value={soapObjective}
                             onChange={(e) => setSoapObjective(e.target.value)}
                           />
                         </label>
-                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900">
+                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900 dark:text-brand-400">
                           Assessment (Diagnosis)
                           <textarea
-                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-800 outline-none transition focus:border-brand-600"
+                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-3 font-semibold text-slate-800 dark:text-slate-100 outline-none transition focus:border-brand-600 dark:focus:border-brand-500"
                             value={soapAssessment}
                             onChange={(e) => setSoapAssessment(e.target.value)}
                           />
                         </label>
-                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900">
+                        <label className="block text-xs font-black uppercase tracking-wider text-brand-900 dark:text-brand-400">
                           Plan (Instructions)
                           <textarea
-                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-800 outline-none transition focus:border-brand-600"
+                            className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 p-3 font-semibold text-slate-800 dark:text-slate-100 outline-none transition focus:border-brand-600 dark:focus:border-brand-500"
                             value={soapPlan}
                             onChange={(e) => setSoapPlan(e.target.value)}
                           />
                         </label>
                       </div>
 
-                      <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
                         <button
                           onClick={handleSaveEncounterDraft}
-                          className="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs py-2.5 px-6 rounded-full transition"
+                          className="theme-btn-secondary text-xs min-h-11 py-1 px-5"
                         >
                           Modify / Save Draft
                         </button>
                         <button
                           onClick={handleFinaliseEncounter}
-                          className="bg-brand-600 hover:bg-brand-750 text-white font-black text-xs py-2.5 px-8 rounded-full shadow transition"
+                          className="theme-btn-primary text-xs min-h-11 py-1 px-5"
                         >
                           Finalise & Seal Lock permanent ✓
                         </button>
@@ -529,82 +530,82 @@ export function DoctorDashboard() {
 
                   <div className="space-y-6">
                     {/* Triple-Agent Audit Panel */}
-                    <section className="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm space-y-4">
-                      <div className="border-b border-slate-100 pb-2 flex items-center justify-between">
-                        <h3 className="text-sm font-black uppercase text-slate-800">KSTG-2025 Audit</h3>
-                        <span className="text-xs bg-slate-100 px-2 py-0.5 rounded font-bold text-slate-600">Triple-Agent</span>
+                    <section className="theme-card space-y-4">
+                      <div className="border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center justify-between">
+                        <h3 className="theme-heading text-sm uppercase">KSTG-2025 Audit</h3>
+                        <span className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-bold text-slate-600 dark:text-slate-300">Triple-Agent</span>
                       </div>
 
                       {/* Card 1: Proposer */}
-                      <article className="border border-slate-100 rounded-xl overflow-hidden">
+                      <article className="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden">
                         <button
                           onClick={() => setProposerCollapsed(!proposerCollapsed)}
-                          className="w-full bg-slate-50/50 px-4 py-3 flex items-center justify-between text-left border-b border-slate-100"
+                          className="w-full bg-slate-50/50 dark:bg-slate-950/40 px-4 py-3 flex items-center justify-between text-left border-b border-slate-100 dark:border-slate-800"
                         >
-                          <strong className="text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
+                          <strong className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                             🧠 1. Proposer Agent
                           </strong>
                           <span className="text-xs text-slate-400">{proposerCollapsed ? '＋' : '－'}</span>
                         </button>
                         {!proposerCollapsed && (
                           <div className="p-4 space-y-2 text-xs">
-                            <p className="font-semibold text-slate-800 leading-relaxed">
-                              Proposed: <strong className="text-slate-950">Malaria Diagnosis</strong>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200 leading-relaxed">
+                              Proposed: <strong className="text-slate-950 dark:text-white">Malaria Diagnosis</strong>
                             </p>
-                            <p className="text-slate-600 leading-relaxed">Suggested: Oral AL treatment (Artemether 20mg / Lumefantrine 120mg), 4 tablets per dose, b.i.d. for 3 days.</p>
-                            <div className="flex items-center justify-between pt-2 border-t border-slate-100 font-bold">
-                              <span className="text-emerald-700">Confidence: 98%</span>
-                              <span className="text-brand-700">KSTG-2025 Sec 2.1 P.44</span>
+                            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">Suggested: Oral AL treatment (Artemether 20mg / Lumefantrine 120mg), 4 tablets per dose, b.i.d. for 3 days.</p>
+                            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 font-bold">
+                              <span className="text-emerald-700 dark:text-emerald-400">Confidence: 98%</span>
+                              <span className="text-brand-700 dark:text-brand-400">KSTG-2025 Sec 2.1 P.44</span>
                             </div>
                           </div>
                         )}
                       </article>
 
                       {/* Card 2: Adversary */}
-                      <article className="border border-slate-100 rounded-xl overflow-hidden">
+                      <article className="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden">
                         <button
                           onClick={() => setAdversaryCollapsed(!adversaryCollapsed)}
-                          className="w-full bg-slate-50/50 px-4 py-3 flex items-center justify-between text-left border-b border-slate-100"
+                          className="w-full bg-slate-50/50 dark:bg-slate-950/40 px-4 py-3 flex items-center justify-between text-left border-b border-slate-100 dark:border-slate-800"
                         >
-                          <strong className="text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
+                          <strong className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                             🕵️ 2. Adversary Agent
                           </strong>
                           <span className="text-xs text-slate-400">{adversaryCollapsed ? '＋' : '－'}</span>
                         </button>
                         {!adversaryCollapsed && (
                           <div className="p-4 space-y-2 text-xs">
-                            <p className="font-semibold text-rose-800 leading-relaxed">
+                            <p className="font-semibold text-rose-800 dark:text-rose-400 leading-relaxed">
                               Red Flags Raised: <span className="font-bold">No Malaria Rapid Diagnostic Test (mRDT) or Microscopy has been uploaded.</span>
                             </p>
-                            <p className="text-slate-600 leading-relaxed">Reasoning gap: Prescribing AL solely based on high temperature is ungrounded without a parasite confirmation, as dengue or typhoid mimic these symptoms.</p>
-                            <div className="flex items-center justify-between pt-2 border-t border-slate-100 font-bold">
-                              <span className="text-rose-700">Audit Alert: High Risk</span>
-                              <span className="text-brand-700">KSTG-2025 Sec 2.1.2 P.45</span>
+                            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">Reasoning gap: Prescribing AL solely based on high temperature is ungrounded without a parasite confirmation, as dengue or typhoid mimic these symptoms.</p>
+                            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 font-bold">
+                              <span className="text-rose-700 dark:text-rose-400">Audit Alert: High Risk</span>
+                              <span className="text-brand-700 dark:text-brand-400">KSTG-2025 Sec 2.1.2 P.45</span>
                             </div>
                           </div>
                         )}
                       </article>
 
                       {/* Card 3: Socratic Mediator */}
-                      <article className="border border-slate-100 rounded-xl overflow-hidden">
+                      <article className="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden">
                         <button
                           onClick={() => setMediatorCollapsed(!mediatorCollapsed)}
-                          className="w-full bg-slate-50/50 px-4 py-3 flex items-center justify-between text-left border-b border-slate-100"
+                          className="w-full bg-slate-50/50 dark:bg-slate-950/40 px-4 py-3 flex items-center justify-between text-left border-b border-slate-100 dark:border-slate-800"
                         >
-                          <strong className="text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
+                          <strong className="text-xs font-black uppercase text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                             ⚖️ 3. Socratic Mediator
                           </strong>
                           <span className="text-xs text-slate-400">{mediatorCollapsed ? '＋' : '－'}</span>
                         </button>
                         {!mediatorCollapsed && (
                           <div className="p-4 space-y-2 text-xs">
-                            <p className="font-semibold text-amber-800 leading-relaxed">
-                              Mediated Safety Status: <strong className="text-amber-950 uppercase">MONITOR</strong>
+                            <p className="font-semibold text-amber-800 dark:text-amber-400 leading-relaxed">
+                              Mediated Safety Status: <strong className="text-amber-950 dark:text-amber-300 uppercase">MONITOR</strong>
                             </p>
-                            <p className="text-slate-600 leading-relaxed">Conclusion: Conduct mRDT immediately. Keep patient under close monitoring for vomiting and sign of malaria-associated dehydration.</p>
-                            <div className="flex items-center justify-between pt-2 border-t border-slate-100 font-bold">
-                              <span className="text-amber-700">Confidence: 91%</span>
-                              <span className="text-brand-700">KSTG-2025 Sec 2.2 P.46</span>
+                            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">Conclusion: Conduct mRDT immediately. Keep patient under close monitoring for vomiting and sign of malaria-associated dehydration.</p>
+                            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 font-bold">
+                              <span className="text-amber-700 dark:text-amber-400">Confidence: 91%</span>
+                              <span className="text-brand-700 dark:text-brand-400">KSTG-2025 Sec 2.2 P.46</span>
                             </div>
                           </div>
                         )}
@@ -625,27 +626,27 @@ export function DoctorDashboard() {
 
                     {/* Active Override Form */}
                     {showOverrideForm && (
-                      <section className="bg-amber-50 border border-amber-200 rounded-[24px] p-5 space-y-4">
+                      <section className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 rounded-[24px] p-5 space-y-4">
                         <div className="flex items-center justify-between">
-                          <strong className="text-xs font-black uppercase text-amber-800">Log Guideline Deviation</strong>
-                          <button onClick={() => setShowOverrideForm(false)} className="text-amber-800 font-bold text-xs">✕ Cancel</button>
+                          <strong className="text-xs font-black uppercase text-amber-800 dark:text-amber-400">Log Guideline Deviation</strong>
+                          <button onClick={() => setShowOverrideForm(false)} className="text-amber-800 dark:text-amber-400 font-bold text-xs">✕ Cancel</button>
                         </div>
 
                         <div className="space-y-3 text-xs">
-                          <label className="block font-bold text-slate-700">
+                          <label className="block font-bold text-slate-700 dark:text-slate-300">
                             Your Clinical Decision / Treatment Plan:
                             <input
-                              className="mt-1.5 min-h-10 w-full rounded-xl border border-slate-200 bg-white px-3 font-semibold text-slate-800 outline-none"
+                              className="mt-1.5 min-h-10 w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-3 font-semibold text-slate-800 dark:text-slate-100 outline-none"
                               value={overrideDecision}
                               onChange={(e) => setOverrideDecision(e.target.value)}
                               placeholder="e.g. Prescribe AL anyway as patient lives in endemic zone"
                             />
                           </label>
 
-                          <label className="block font-bold text-slate-700">
+                          <label className="block font-bold text-slate-700 dark:text-slate-300">
                             Mandatory Justification / Rationale:
                             <textarea
-                              className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-800 outline-none"
+                              className="mt-1.5 w-full min-h-16 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-3 font-semibold text-slate-800 dark:text-slate-100 outline-none"
                               value={overrideRationale}
                               onChange={(e) => setOverrideRationale(e.target.value)}
                               placeholder="Describe your reasoning (minimum 10 chars)..."
@@ -774,13 +775,13 @@ export function DoctorDashboard() {
             </div>
 
             {/* Billing entries table list */}
-            <div className="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <h3 className="text-sm font-black uppercase text-slate-800">Billing Log</h3>
+            <div className="theme-card space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="theme-heading text-sm uppercase">Billing Log</h3>
                 <div className="relative group">
                   <button
                     disabled
-                    className="bg-slate-100 text-slate-400 font-extrabold text-xs py-2 px-4 rounded-full cursor-not-allowed"
+                    className="bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 font-extrabold text-xs py-2 px-4 rounded-full cursor-not-allowed"
                   >
                     Export Billing Statement 📁
                   </button>
@@ -790,18 +791,18 @@ export function DoctorDashboard() {
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {(billing?.entries || []).map((bill: any) => (
-                  <article key={bill._id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between text-xs font-semibold">
+                  <article key={bill._id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
                     <div className="space-y-1">
-                      <strong className="text-slate-900 block font-black">Encounter Ref: {bill.encounterId}</strong>
-                      <span className="text-slate-500">Service: Consultation Fee · Token: {bill.patientToken}</span>
+                      <strong className="text-slate-900 dark:text-white block font-black">Encounter Ref: {bill.encounterId}</strong>
+                      <span>Service: Consultation Fee · Token: {bill.patientToken}</span>
                       <span className="block text-[11px] text-slate-400">Date: {new Date(bill.serviceDate).toLocaleDateString('en-KE')}</span>
                     </div>
 
                     <div className="text-right space-y-1">
-                      <strong className="text-sm font-black text-slate-900">{bill.currency} {bill.amountDue.toLocaleString()}</strong>
-                      <span className={`block text-[10px] uppercase font-black ${bill.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      <strong className="text-sm font-black text-slate-900 dark:text-white">{bill.currency} {bill.amountDue.toLocaleString()}</strong>
+                      <span className={`block text-[10px] uppercase font-black ${bill.paymentStatus === 'paid' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
                         {bill.paymentStatus}
                       </span>
                     </div>
@@ -814,30 +815,30 @@ export function DoctorDashboard() {
 
         {/* TAB 4: PRIVATE OVERRIDES LOG */}
         {activeTab === 'overrides' && (
-          <section className="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm space-y-4">
-            <div className="border-b border-slate-100 pb-2">
-              <h2 className="text-base font-black uppercase text-slate-800">Practitioner Guidelines Override Log</h2>
-              <p className="text-xs text-slate-500 font-medium">A chronological log of guidelines overrides registered for clinical audits. This panel is strictly private.</p>
+          <section className="theme-card space-y-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
+              <h2 className="theme-heading text-base uppercase">Practitioner Guidelines Override Log</h2>
+              <p className="theme-muted text-xs font-medium">A chronological log of guidelines overrides registered for clinical audits. This panel is strictly private.</p>
             </div>
 
             {overrides.length > 0 ? (
-              <div className="divide-y divide-slate-100 space-y-4">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 space-y-4">
                 {overrides.map((ov, index) => (
-                  <article key={index} className="py-4 first:pt-0 last:pb-0 space-y-2 text-xs font-semibold text-slate-600">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                      <span className="text-slate-900 font-black">Encounter: {ov.encounterId}</span>
+                  <article key={index} className="py-4 first:pt-0 last:pb-0 space-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+                      <span className="text-slate-900 dark:text-white font-black">Encounter: {ov.encounterId}</span>
                       <span className="text-slate-400">{new Date(ov.timestamp).toLocaleString('en-KE')}</span>
                     </div>
-                    <p className="text-rose-800">
-                      AI recommended: <span className="font-semibold italic">"{ov.aiRecommendation}"</span> (<strong className="text-slate-900">{ov.kstgReference}</strong>)
+                    <p className="text-rose-800 dark:text-rose-400">
+                      AI recommended: <span className="font-semibold italic">"{ov.aiRecommendation}"</span> (<strong className="text-slate-900 dark:text-white">{ov.kstgReference}</strong>)
                     </p>
-                    <p className="text-brand-900">
+                    <p className="text-brand-900 dark:text-brand-400">
                       Practitioner chose: <span className="font-black italic">"{ov.doctorDecision}"</span>
                     </p>
-                    <p className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-slate-800 italic">
+                    <p className="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 italic">
                       💡 "Justification: {ov.rationale}"
                     </p>
-                    <span className="inline-block text-[10px] uppercase font-black bg-slate-100 text-slate-800 px-2 py-0.5 rounded">
+                    <span className="inline-block text-[10px] uppercase font-black bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-300 px-2 py-0.5 rounded">
                       Safety status: {ov.safetyStatusAtOverride}
                     </span>
                   </article>
@@ -860,7 +861,16 @@ export function DoctorDashboard() {
           }`} />
           <span>Status: <strong className="uppercase">{syncStatus}</strong></span>
           {syncStatus === 'Offline' && offlineQueue.length > 0 && (
-            <span className="bg-brand-600 px-2 py-0.5 rounded text-[11px] font-black">{offlineQueue.length} Unsynced Operation(s) queued</span>
+            <div className="flex items-center gap-2">
+              <span className="bg-brand-600 px-2 py-0.5 rounded text-[11px] font-black">{offlineQueue.length} Unsynced Operation(s) queued</span>
+              <button
+                type="button"
+                onClick={() => cancelLastQueuedJob()}
+                className="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-[10px] px-2.5 py-1 rounded-full transition shadow-sm"
+              >
+                Cancel Last Job
+              </button>
+            </div>
           )}
         </div>
         <div className="text-xs text-slate-400 font-semibold">
@@ -871,15 +881,15 @@ export function DoctorDashboard() {
       {/* MODAL 1: Decline Booking with Reason */}
       {decliningBookingId && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-[28px] border border-slate-200 overflow-hidden shadow-2xl">
+          <div className="theme-card w-full max-w-md overflow-hidden shadow-2xl p-0">
             <div className="bg-rose-900 text-white px-5 py-4">
               <h3 className="font-black text-sm uppercase">Decline Booking Request</h3>
             </div>
             <div className="p-5 space-y-4 text-xs font-semibold">
-              <label className="block font-bold text-slate-700">
+              <label className="block font-bold text-slate-700 dark:text-slate-300">
                 Optional reason for declining:
                 <textarea
-                  className="mt-2 w-full min-h-16 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-800 outline-none"
+                  className="theme-input mt-2 min-h-16 p-3"
                   value={declineReasonText}
                   onChange={(e) => setDeclineReasonText(e.target.value)}
                   placeholder="e.g. Schedule conflicts"
@@ -889,7 +899,7 @@ export function DoctorDashboard() {
               <div className="flex gap-2 pt-2">
                 <button
                   onClick={() => setDecliningBookingId(null)}
-                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-full"
+                  className="flex-1 theme-btn-secondary text-sm min-h-11 py-1"
                 >
                   Cancel
                 </button>
@@ -898,7 +908,7 @@ export function DoctorDashboard() {
                     await declineBooking(doctorId, decliningBookingId, declineReasonText);
                     setDecliningBookingId(null);
                   }}
-                  className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-full shadow"
+                  className="flex-1 theme-btn-danger text-sm min-h-11 py-1"
                 >
                   Decline Request
                 </button>
@@ -911,15 +921,15 @@ export function DoctorDashboard() {
       {/* MODAL 2: Cancel Encounter with Reason */}
       {cancellingEncounterId && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-[28px] border border-slate-200 overflow-hidden shadow-2xl">
+          <div className="theme-card w-full max-w-md overflow-hidden shadow-2xl p-0">
             <div className="bg-rose-900 text-white px-5 py-4">
               <h3 className="font-black text-sm uppercase">Cancel Encounter</h3>
             </div>
             <div className="p-5 space-y-4 text-xs font-semibold">
-              <label className="block font-bold text-slate-700">
+              <label className="block font-bold text-slate-700 dark:text-slate-300">
                 Specify cancellation reason (Required):
                 <textarea
-                  className="mt-2 w-full min-h-16 rounded-xl border border-slate-200 bg-white p-3 font-semibold text-slate-800 outline-none"
+                  className="theme-input mt-2 min-h-16 p-3"
                   value={cancelReasonText}
                   onChange={(e) => setCancelReasonText(e.target.value)}
                   placeholder="Justification for encounter cancellation..."
@@ -929,7 +939,7 @@ export function DoctorDashboard() {
               <div className="flex gap-2 pt-2">
                 <button
                   onClick={() => setCancellingEncounterId(null)}
-                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-full"
+                  className="flex-1 theme-btn-secondary text-sm min-h-11 py-1"
                 >
                   Keep Encounter
                 </button>
@@ -942,7 +952,7 @@ export function DoctorDashboard() {
                     await cancelEncounter(doctorId, cancellingEncounterId, cancelReasonText);
                     setCancellingEncounterId(null);
                   }}
-                  className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-full shadow"
+                  className="flex-1 theme-btn-danger text-sm min-h-11 py-1"
                 >
                   Confirm Cancellation
                 </button>

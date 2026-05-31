@@ -170,24 +170,24 @@ export function PatientDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-28">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-28 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
       <Header variant="dashboard" />
 
       {/* Patient Identity Block */}
-      <div className="bg-white border-b border-slate-200 sticky top-16 z-20 shadow-sm">
+      <div className="bg-white border-b border-slate-200 sticky top-16 z-20 shadow-sm dark:bg-slate-900 dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md">Patient Workspace</span>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-1">{patient?.fullName || 'Eugene Mutai'}</h1>
+            <span className="inline-block text-[11px] font-extrabold uppercase tracking-widest text-brand-700 bg-brand-50 dark:bg-brand-950/40 dark:text-brand-300 px-2 py-0.5 rounded-md">Patient Workspace</span>
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-1">{patient?.fullName || 'Eugene Mutai'}</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-slate-600">
-            <span>ID: <strong className="text-slate-900">{patient?.patientId}</strong></span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            <span>ID: <strong className="text-slate-900 dark:text-white">{patient?.patientId}</strong></span>
             <span className="hidden sm:inline">•</span>
-            <span>Age: <strong className="text-slate-900">{patient?.age} yrs</strong></span>
+            <span>Age: <strong className="text-slate-900 dark:text-white">{patient?.age} yrs</strong></span>
             <span className="hidden sm:inline">•</span>
-            <span>Blood: <strong className="text-slate-900">{patient?.bloodType || 'B+'}</strong></span>
+            <span>Blood: <strong className="text-slate-900 dark:text-white">{patient?.bloodType || 'B+'}</strong></span>
             <span className="hidden sm:inline">•</span>
-            <span>Last Visit: <strong className="text-slate-900">{latestConsultation ? new Date(latestConsultation.createdAt).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) : 'None'}</strong></span>
+            <span>Last Visit: <strong className="text-slate-900 dark:text-white">{latestConsultation ? new Date(latestConsultation.createdAt).toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) : 'None'}</strong></span>
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@ export function PatientDashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-2 bg-slate-200/60 p-1.5 rounded-2xl mb-6">
+        <div className="grid grid-cols-3 gap-2 bg-slate-200/60 dark:bg-slate-800 p-1.5 rounded-2xl mb-6">
           {(['overview', 'history', 'schedule'] as const).map((tab) => (
             <button
               key={tab}
@@ -209,7 +209,7 @@ export function PatientDashboard() {
                 setBookingError('');
               }}
               className={`py-3 text-sm font-bold capitalize rounded-xl transition ${
-                activeTab === tab ? 'bg-white text-brand-800 shadow-sm' : 'text-slate-600'
+                activeTab === tab ? 'bg-white dark:bg-slate-900 text-brand-800 dark:text-brand-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               {tab}
@@ -220,33 +220,33 @@ export function PatientDashboard() {
         {/* OVERVIEW TAB */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            <section className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft relative overflow-hidden">
-              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">Latest Consultation Outcome</p>
+            <section className="theme-card relative overflow-hidden">
+              <p className="text-xs font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">Latest Consultation Outcome</p>
               {latestConsultation ? (
                 <div className="mt-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                     <div className="flex items-center gap-3">
                       <div className={`px-4 py-2 rounded-full border text-sm font-black flex items-center gap-2 ${safetyStatusConfig[latestConsultation.safetyStatus].bg}`}>
                         <span className={`h-2.5 w-2.5 rounded-full ${safetyStatusConfig[latestConsultation.safetyStatus].dot}`}></span>
                         STATUS: {latestConsultation.safetyStatus}
                       </div>
                     </div>
-                    <div className="text-xs font-semibold text-slate-500">
-                      Attending: <strong className="text-slate-800">{latestConsultation.doctorId?.fullName || 'Dr. Amina Patel'}</strong> · {new Date(latestConsultation.createdAt).toLocaleDateString('en-KE')}
+                    <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      Attending: <strong className="text-slate-800 dark:text-slate-200">{latestConsultation.doctorId?.fullName || 'Dr. Amina Patel'}</strong> · {new Date(latestConsultation.createdAt).toLocaleDateString('en-KE')}
                     </div>
                   </div>
                   <div className="mt-4">
-                    <h3 className="text-lg font-black text-slate-900">Diagnosis/Review</h3>
-                    <p className="mt-1 text-slate-600 font-medium leading-relaxed">{latestConsultation.soapNote?.assessment}</p>
-                    <p className="mt-3 bg-brand-50/50 p-4 rounded-2xl border border-brand-100/50 text-brand-900 text-sm font-semibold italic">
+                    <h3 className="theme-heading text-lg">Diagnosis/Review</h3>
+                    <p className="theme-paragraph mt-1 font-medium leading-relaxed">{latestConsultation.soapNote?.assessment}</p>
+                    <p className="mt-3 bg-brand-50/50 dark:bg-brand-950/20 p-4 rounded-2xl border border-brand-100/50 dark:border-brand-900/40 text-brand-900 dark:text-brand-300 text-sm font-semibold italic">
                       💡 "Patient Summary: You are recovering well. Keep taking the prescribed medication and ensure you get plenty of rest and stay hydrated."
                     </p>
                   </div>
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <button onClick={() => setSelectedSoapNote(latestConsultation.soapNote)} className="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-2.5 px-5 rounded-full transition shadow-sm">
                       View SOAP Note (Clinical Record)
                     </button>
-                    <span className="text-xs font-extrabold text-brand-700">Clinical Verified ✓</span>
+                    <span className="text-xs font-extrabold text-brand-700 dark:text-brand-400">Clinical Verified ✓</span>
                   </div>
                 </div>
               ) : (
@@ -255,8 +255,8 @@ export function PatientDashboard() {
             </section>
 
             {/* Vitals */}
-            <section className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Vitals captured from last visit</p>
+            <section className="theme-card">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Vitals captured from last visit</p>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
                 {[
                   { title: 'Temperature', val: latestConsultation?.vitals?.temperature, unit: '°C', name: 'temp', icon: '🌡️' },
@@ -274,10 +274,10 @@ export function PatientDashboard() {
                     displayStr = `${vital.val}${vital.unit}`;
                   }
                   return (
-                    <article key={vital.title} className={`p-4 rounded-2xl border ${isFlagged ? 'bg-rose-50 text-rose-900 border-rose-200' : 'bg-slate-50'}`}>
+                    <article key={vital.title} className={`p-4 rounded-2xl border ${isFlagged ? 'bg-rose-50 text-rose-900 border-rose-200 dark:bg-rose-950/30 dark:text-rose-400 dark:border-rose-900/50' : 'bg-slate-50 dark:bg-slate-950 dark:border-slate-800'}`}>
                       <span className="text-xl">{vital.icon}</span>
-                      <p className="text-xs font-bold text-slate-500 mt-2">{vital.title}</p>
-                      <strong className="text-xl font-black block mt-1">{displayStr}</strong>
+                      <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mt-2">{vital.title}</p>
+                      <strong className="theme-heading text-xl block mt-1">{displayStr}</strong>
                     </article>
                   );
                 })}
@@ -286,26 +286,26 @@ export function PatientDashboard() {
 
             {/* Upcoming Appointment & Quick Book */}
             <div className="grid md:grid-cols-2 gap-6">
-              <section className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft flex flex-col justify-between">
+              <section className="theme-card flex flex-col justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Nearest Upcoming Appointment</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nearest Upcoming Appointment</p>
                   {nearestUpcomingAppointment ? (
-                    <div className="mt-4 space-y-2">
-                      <strong className="text-lg font-black text-slate-900 capitalize">{nearestUpcomingAppointment.appointmentType.replace('_', ' ')}</strong>
+                    <div className="mt-4 space-y-2 text-slate-700 dark:text-slate-200">
+                      <strong className="theme-heading text-lg capitalize">{nearestUpcomingAppointment.appointmentType.replace('_', ' ')}</strong>
                       <p className="text-sm">Attending: <strong>{nearestUpcomingAppointment.doctorId?.fullName}</strong></p>
                       <p className="text-sm">Location: <strong>{nearestUpcomingAppointment.facilityId?.name}</strong></p>
-                      <p className="text-sm text-brand-700">Time: <strong>{new Date(nearestUpcomingAppointment.scheduledAt).toLocaleString()}</strong></p>
+                      <p className="text-sm text-brand-700 dark:text-brand-400">Time: <strong>{new Date(nearestUpcomingAppointment.scheduledAt).toLocaleString()}</strong></p>
                     </div>
                   ) : (
-                    <div className="mt-4 text-center py-6 border border-dashed rounded-2xl">
-                      <p className="text-sm">No scheduled visits.</p>
+                    <div className="mt-4 text-center py-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-slate-500">
+                      <p className="text-sm font-semibold">No scheduled visits.</p>
                     </div>
                   )}
                 </div>
                 {nearestUpcomingAppointment && (
-                  <div className="flex gap-2 mt-6 border-t pt-4">
-                    <button onClick={() => setReschedulingAppointment(nearestUpcomingAppointment)} className="flex-1 bg-slate-100 text-slate-800 font-extrabold text-xs py-2.5 rounded-full">Reschedule</button>
-                    <button onClick={() => setCancellingAppointment(nearestUpcomingAppointment)} className="flex-1 bg-rose-50 text-rose-700 font-extrabold text-xs py-2.5 rounded-full">Cancel</button>
+                  <div className="flex gap-2 mt-6 border-t border-slate-100 dark:border-slate-800 pt-4">
+                    <button onClick={() => setReschedulingAppointment(nearestUpcomingAppointment)} className="flex-1 theme-btn-secondary text-xs min-h-10 py-1 px-3">Reschedule</button>
+                    <button onClick={() => setCancellingAppointment(nearestUpcomingAppointment)} className="flex-1 theme-btn-danger text-xs min-h-10 py-1 px-3">Cancel</button>
                   </div>
                 )}
               </section>
@@ -316,25 +316,25 @@ export function PatientDashboard() {
                   <h3 className="text-xl font-black mt-2">Need a Specialist?</h3>
                   <p className="text-sm text-brand-100 mt-2">Book a new appointment instantly with our licensed medical practitioners.</p>
                 </div>
-                <button onClick={() => { setBookingStep(1); setSelectedDoctor(null); setShowBookingModal(true); }} className="mt-6 bg-white text-brand-950 font-black text-sm py-3 rounded-full">
+                <button onClick={() => { setBookingStep(1); setSelectedDoctor(null); setShowBookingModal(true); }} className="mt-6 bg-white hover:bg-slate-100 text-brand-950 font-black text-sm py-3 rounded-full transition shadow-sm">
                   Initiate Booking Flow 📅
                 </button>
               </section>
             </div>
 
             {/* Medications */}
-            <section className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Your Active Medications</p>
+            <section className="theme-card">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your Active Medications</p>
               {latestConsultation?.medications && latestConsultation.medications.length > 0 ? (
                 <div className="grid gap-4 mt-4 sm:grid-cols-2">
                   {latestConsultation.medications.map((med) => {
                     const daysLeft = getMedicationDaysRemaining(med.startDate, med.durationDays);
                     const needsRefill = daysLeft <= 2;
                     return (
-                      <article key={med.name} className={`p-4 rounded-2xl border ${needsRefill ? 'bg-rose-50 border-rose-200' : 'bg-slate-50'}`}>
-                        <strong className="text-base font-black text-slate-900">{med.name}</strong>
-                        <p className="text-xs mt-1">Dose: {med.frequency} · Remaining: {daysLeft} days</p>
-                        {needsRefill && <span className="text-[10px] text-rose-700 font-black animate-pulse">Refill Soon ⚠️</span>}
+                      <article key={med.name} className={`p-4 rounded-2xl border ${needsRefill ? 'bg-rose-50 border-rose-200 dark:bg-rose-950/30 dark:border-rose-900/50' : 'bg-slate-50 dark:bg-slate-950 dark:border-slate-800'}`}>
+                        <strong className="theme-heading text-base">{med.name}</strong>
+                        <p className="text-xs mt-1 text-slate-600 dark:text-slate-300">Dose: {med.frequency} · Remaining: {daysLeft} days</p>
+                        {needsRefill && <span className="text-[10px] text-rose-700 dark:text-rose-400 font-black animate-pulse">Refill Soon ⚠️</span>}
                       </article>
                     );
                   })}
@@ -348,17 +348,17 @@ export function PatientDashboard() {
 
         {/* HISTORY TAB */}
         {activeTab === 'history' && (
-          <section className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft space-y-4">
-            <h2 className="text-lg font-black">Consultation History Log</h2>
+          <section className="theme-card space-y-4">
+            <h2 className="theme-heading text-lg">Consultation History Log</h2>
             {consultations.length > 0 ? (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {consultations.map((con) => (
                   <article key={con._id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between">
                     <div>
-                      <strong className="text-base font-black block">{con.soapNote?.assessment}</strong>
-                      <span className="text-xs text-slate-500">Attending: {con.doctorId?.fullName} · {new Date(con.createdAt).toLocaleDateString()}</span>
+                      <strong className="theme-heading text-base block">{con.soapNote?.assessment}</strong>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">Attending: {con.doctorId?.fullName} · {new Date(con.createdAt).toLocaleDateString()}</span>
                     </div>
-                    <button onClick={() => setSelectedSoapNote(con.soapNote)} className="bg-brand-50 text-brand-800 font-extrabold text-xs py-2 px-4 rounded-full">View SOAP</button>
+                    <button onClick={() => setSelectedSoapNote(con.soapNote)} className="bg-brand-50 hover:bg-brand-100 text-brand-800 dark:bg-brand-950/30 dark:text-brand-300 font-extrabold text-xs py-2 px-4 rounded-full transition">View SOAP</button>
                   </article>
                 ))}
               </div>
@@ -371,23 +371,23 @@ export function PatientDashboard() {
         {/* SCHEDULE TAB */}
         {activeTab === 'schedule' && (
           <section className="space-y-6">
-            <div className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft flex items-center justify-between">
-              <h2 className="text-lg font-black">Manage Appointments</h2>
-              <button onClick={() => { setBookingStep(1); setSelectedDoctor(null); setShowBookingModal(true); }} className="bg-brand-600 text-white font-black text-sm py-3 px-6 rounded-full">Book Visit 📅</button>
+            <div className="theme-card flex items-center justify-between">
+              <h2 className="theme-heading text-lg">Manage Appointments</h2>
+              <button onClick={() => { setBookingStep(1); setSelectedDoctor(null); setShowBookingModal(true); }} className="theme-btn-primary min-h-11 py-1 px-5 text-sm">Book Visit 📅</button>
             </div>
-            <div className="bg-white border border-slate-200 rounded-[28px] p-6 shadow-soft space-y-4">
+            <div className="theme-card space-y-4">
               {appointments.length > 0 ? (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {appointments.map((appt) => (
                     <article key={appt._id} className="py-4 first:pt-0 last:pb-0 flex items-center justify-between">
                       <div>
-                        <strong className="text-base font-black capitalize">{appt.appointmentType.replace('_', ' ')}</strong>
-                        <p className="text-xs text-slate-500">Doctor: {appt.doctorId?.fullName} · Time: {new Date(appt.scheduledAt).toLocaleString()}</p>
+                        <strong className="theme-heading text-base capitalize">{appt.appointmentType.replace('_', ' ')}</strong>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Doctor: {appt.doctorId?.fullName} · Time: {new Date(appt.scheduledAt).toLocaleString()}</p>
                       </div>
                       {['pending', 'confirmed'].includes(appt.status) && (
                         <div className="flex gap-2">
-                          <button onClick={() => setReschedulingAppointment(appt)} className="bg-slate-100 text-slate-800 font-bold text-xs py-2 px-4 rounded-full">Reschedule</button>
-                          <button onClick={() => setCancellingAppointment(appt)} className="bg-rose-50 text-rose-700 font-bold text-xs py-2 px-4 rounded-full">Cancel</button>
+                          <button onClick={() => setReschedulingAppointment(appt)} className="theme-btn-secondary text-xs min-h-8 py-1 px-3">Reschedule</button>
+                          <button onClick={() => setCancellingAppointment(appt)} className="theme-btn-danger text-xs min-h-8 py-1 px-3">Cancel</button>
                         </div>
                       )}
                     </article>
@@ -402,8 +402,8 @@ export function PatientDashboard() {
       </main>
 
       {/* Persistent Bottom Emergency CTA */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4 z-30 flex justify-center shadow-lg">
-        <button onClick={handleStartConsultation} disabled={actionBusy} className="w-full max-w-4xl bg-rose-600 text-white font-black text-base py-4 rounded-full shadow-md">
+      <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 z-30 flex justify-center shadow-lg">
+        <button onClick={handleStartConsultation} disabled={actionBusy} className="w-full max-w-4xl bg-rose-600 hover:bg-rose-700 text-white font-black text-base py-4 rounded-full shadow-md transition">
           🚨 Start New Consultation
         </button>
       </div>
@@ -411,34 +411,34 @@ export function PatientDashboard() {
       {/* Booking Stepped Modal */}
       {showBookingModal && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-[32px] overflow-hidden shadow-xl border border-slate-200 flex flex-col max-h-[80vh]">
+          <div className="theme-card w-full max-w-md overflow-hidden flex flex-col max-h-[80vh] p-0">
             <div className="bg-brand-900 text-white px-6 py-5 flex items-center justify-between">
               <h3 className="font-black text-lg">Book Appointment</h3>
-              <button onClick={() => setShowBookingModal(false)} className="font-black">✕</button>
+              <button onClick={() => setShowBookingModal(false)} className="font-black hover:opacity-80">✕</button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4">
-              {bookingError && <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 font-bold text-xs">{bookingError}</div>}
+              {bookingError && <div className="p-4 bg-rose-50 border border-rose-200 text-rose-800 font-bold text-xs dark:bg-rose-950/20 dark:text-rose-400 dark:border-rose-900/50">{bookingError}</div>}
               {bookingStep === 1 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-black uppercase text-slate-500">1. Select Doctor</p>
+                  <p className="text-xs font-black uppercase text-slate-500 dark:text-slate-400">1. Select Doctor</p>
                   {doctors.map((doc) => (
-                    <button key={doc._id} onClick={() => { setSelectedDoctor(doc); setBookingStep(2); }} className="w-full text-left p-4 border rounded-2xl block hover:border-brand-600">
-                      <strong className="text-base font-black block">{doc.fullName}</strong>
-                      <span className="text-xs text-brand-700 font-extrabold">{doc.specialisation}</span>
+                    <button key={doc._id} onClick={() => { setSelectedDoctor(doc); setBookingStep(2); }} className="w-full text-left p-4 border border-slate-200 dark:border-slate-800 rounded-2xl block bg-slate-50 dark:bg-slate-950 hover:border-brand-600 dark:hover:border-brand-500 transition">
+                      <strong className="theme-heading text-base block">{doc.fullName}</strong>
+                      <span className="text-xs text-brand-700 dark:text-brand-400 font-extrabold">{doc.specialisation}</span>
                     </button>
                   ))}
                 </div>
               )}
               {bookingStep === 2 && selectedDoctor && (
                 <div className="space-y-4">
-                  <p className="text-xs font-black uppercase text-slate-500">2. Select Date</p>
+                  <p className="text-xs font-black uppercase text-slate-500 dark:text-slate-400">2. Select Date</p>
                   <div className="grid grid-cols-2 gap-2">
                     {Array.from({ length: 4 }).map((_, i) => {
                       const dObj = new Date();
                       dObj.setDate(dObj.getDate() + i + 1);
                       const dateStr = dObj.toISOString().split('T')[0]!;
                       return (
-                        <button key={dateStr} onClick={() => { setSelectedDate(dateStr); setBookingStep(3); }} className="p-3 border rounded-xl font-bold">
+                        <button key={dateStr} onClick={() => { setSelectedDate(dateStr); setBookingStep(3); }} className="p-3 border border-slate-200 dark:border-slate-800 rounded-xl font-bold bg-slate-50 dark:bg-slate-950 text-sm hover:border-brand-600 dark:hover:border-brand-500 transition">
                           {dObj.toLocaleDateString()}
                         </button>
                       );
@@ -448,10 +448,10 @@ export function PatientDashboard() {
               )}
               {bookingStep === 3 && (
                 <div className="space-y-4">
-                  <p className="text-xs font-black uppercase text-slate-500">3. Select Slot</p>
+                  <p className="text-xs font-black uppercase text-slate-500 dark:text-slate-400">3. Select Slot</p>
                   <div className="grid grid-cols-3 gap-2">
                     {['09:00', '10:00', '11:00', '14:00', '15:00'].map((time) => (
-                      <button key={time} onClick={() => { setSelectedTimeSlot(time); setBookingStep(4); }} className="p-2 border rounded-xl font-bold">
+                      <button key={time} onClick={() => { setSelectedTimeSlot(time); setBookingStep(4); }} className="p-2 border border-slate-200 dark:border-slate-800 rounded-xl font-bold bg-slate-50 dark:bg-slate-950 text-sm hover:border-brand-600 dark:hover:border-brand-500 transition">
                         {time}
                       </button>
                     ))}
@@ -460,12 +460,12 @@ export function PatientDashboard() {
               )}
               {bookingStep === 4 && selectedDoctor && (
                 <div className="space-y-4">
-                  <p className="text-xs font-black uppercase text-slate-500">4. Confirm details</p>
-                  <div className="bg-slate-50 p-4 border rounded-2xl text-xs space-y-1">
-                    <p>Doctor: <strong>{selectedDoctor.fullName}</strong></p>
-                    <p>Time: <strong>{selectedDate} at {selectedTimeSlot}</strong></p>
+                  <p className="text-xs font-black uppercase text-slate-500 dark:text-slate-400">4. Confirm details</p>
+                  <div className="bg-slate-50 dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-800 rounded-2xl text-xs space-y-1 text-slate-700 dark:text-slate-300">
+                    <p>Doctor: <strong className="text-slate-900 dark:text-white">{selectedDoctor.fullName}</strong></p>
+                    <p>Time: <strong className="text-slate-900 dark:text-white">{selectedDate} at {selectedTimeSlot}</strong></p>
                   </div>
-                  <button onClick={handleBookingConfirm} disabled={actionBusy} className="w-full bg-brand-600 text-white font-black py-3 rounded-full shadow">
+                  <button onClick={handleBookingConfirm} disabled={actionBusy} className="theme-btn-primary w-full">
                     Confirm Visit
                   </button>
                 </div>
@@ -478,17 +478,17 @@ export function PatientDashboard() {
       {/* Reschedule Modal */}
       {reschedulingAppointment && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-[32px] overflow-hidden p-6 space-y-4 shadow-xl border">
-            <h3 className="text-lg font-black">Reschedule Appointment</h3>
-            <p className="text-xs text-slate-500">Original: {new Date(reschedulingAppointment.scheduledAt).toLocaleString()}</p>
+          <div className="theme-card w-full max-w-md p-6 space-y-4 shadow-xl">
+            <h3 className="theme-heading text-lg">Reschedule Appointment</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Original: {new Date(reschedulingAppointment.scheduledAt).toLocaleString()}</p>
             <div>
-              <p className="text-xs font-black uppercase text-slate-500">Select New Date</p>
-              <input type="date" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} className="mt-2 w-full p-3 border rounded-xl" />
+              <p className="text-xs font-black uppercase text-slate-500 dark:text-slate-400">Select New Date</p>
+              <input type="date" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} className="theme-input mt-2" />
             </div>
             {rescheduleDate && (
               <div>
-                <p className="text-xs font-black uppercase text-slate-500">Select New Time</p>
-                <select value={rescheduleTimeSlot} onChange={(e) => setRescheduleTimeSlot(e.target.value)} className="mt-2 w-full p-3 border rounded-xl">
+                <p className="text-xs font-black uppercase text-slate-500 dark:text-slate-400">Select New Time</p>
+                <select value={rescheduleTimeSlot} onChange={(e) => setRescheduleTimeSlot(e.target.value)} className="theme-input mt-2">
                   <option value="">Choose slot</option>
                   <option value="09:00">09:00 AM</option>
                   <option value="10:00">10:00 AM</option>
@@ -499,8 +499,8 @@ export function PatientDashboard() {
               </div>
             )}
             <div className="flex gap-2">
-              <button onClick={() => setReschedulingAppointment(null)} className="flex-1 bg-slate-100 font-bold py-2.5 rounded-full">Cancel</button>
-              <button onClick={handleRescheduleConfirm} disabled={!rescheduleDate || !rescheduleTimeSlot} className="flex-1 bg-brand-600 text-white font-black py-2.5 rounded-full">Reschedule</button>
+              <button onClick={() => setReschedulingAppointment(null)} className="flex-1 theme-btn-secondary text-sm min-h-11">Cancel</button>
+              <button onClick={handleRescheduleConfirm} disabled={!rescheduleDate || !rescheduleTimeSlot} className="flex-1 theme-btn-primary text-sm min-h-11">Reschedule</button>
             </div>
           </div>
         </div>
@@ -509,13 +509,13 @@ export function PatientDashboard() {
       {/* Cancellation Modal */}
       {cancellingAppointment && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-[32px] overflow-hidden p-6 space-y-4 shadow-xl border">
-            <h3 className="text-lg font-black">Cancel Appointment</h3>
-            <p className="text-sm">Are you sure you want to cancel your appointment on {new Date(cancellingAppointment.scheduledAt).toLocaleString()}?</p>
-            <input type="text" value={cancellationReason} onChange={(e) => setCancellationReason(e.target.value)} className="w-full p-3 border rounded-xl text-sm" placeholder="Reason for cancellation" />
+          <div className="theme-card w-full max-w-md p-6 space-y-4 shadow-xl">
+            <h3 className="theme-heading text-lg">Cancel Appointment</h3>
+            <p className="theme-paragraph text-sm">Are you sure you want to cancel your appointment on {new Date(cancellingAppointment.scheduledAt).toLocaleString()}?</p>
+            <input type="text" value={cancellationReason} onChange={(e) => setCancellationReason(e.target.value)} className="theme-input" placeholder="Reason for cancellation" />
             <div className="flex gap-2">
-              <button onClick={() => setCancellingAppointment(null)} className="flex-1 bg-slate-100 font-bold py-2.5 rounded-full">Keep Visit</button>
-              <button onClick={handleCancelConfirm} className="flex-1 bg-rose-600 text-white font-black py-2.5 rounded-full shadow">Confirm Cancel</button>
+              <button onClick={() => setCancellingAppointment(null)} className="flex-1 theme-btn-secondary text-sm min-h-11">Keep Visit</button>
+              <button onClick={handleCancelConfirm} className="flex-1 theme-btn-danger text-sm min-h-11">Confirm Cancel</button>
             </div>
           </div>
         </div>
@@ -524,27 +524,27 @@ export function PatientDashboard() {
       {/* Read-Only SOAP Note Modal */}
       {selectedSoapNote && (
         <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-[32px] overflow-hidden shadow-xl border flex flex-col max-h-[80vh]">
+          <div className="theme-card w-full max-w-lg shadow-xl flex flex-col max-h-[80vh] p-0 overflow-hidden">
             <div className="bg-brand-900 text-white px-6 py-5 flex items-center justify-between">
               <h3 className="font-black text-lg">Clinical SOAP Record</h3>
-              <button onClick={() => setSelectedSoapNote(null)} className="font-black">✕</button>
+              <button onClick={() => setSelectedSoapNote(null)} className="font-black hover:opacity-80">✕</button>
             </div>
             <div className="p-6 overflow-y-auto space-y-4 text-xs font-semibold">
-              <article className="bg-slate-50 p-4 border rounded-xl">
-                <span className="block text-brand-900 uppercase text-[10px] font-bold">Subjective</span>
-                <p className="mt-1 leading-relaxed text-slate-700">{selectedSoapNote.subjective}</p>
+              <article className="bg-slate-50 dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="block text-brand-900 dark:text-brand-400 uppercase text-[10px] font-bold">Subjective</span>
+                <p className="mt-1 leading-relaxed text-slate-700 dark:text-slate-300">{selectedSoapNote.subjective}</p>
               </article>
-              <article className="bg-slate-50 p-4 border rounded-xl">
-                <span className="block text-brand-900 uppercase text-[10px] font-bold">Objective</span>
-                <p className="mt-1 leading-relaxed text-slate-700">{selectedSoapNote.objective}</p>
+              <article className="bg-slate-50 dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="block text-brand-900 dark:text-brand-400 uppercase text-[10px] font-bold">Objective</span>
+                <p className="mt-1 leading-relaxed text-slate-700 dark:text-slate-300">{selectedSoapNote.objective}</p>
               </article>
-              <article className="bg-slate-50 p-4 border rounded-xl">
-                <span className="block text-brand-900 uppercase text-[10px] font-bold">Assessment</span>
-                <p className="mt-1 leading-relaxed text-slate-700">{selectedSoapNote.assessment}</p>
+              <article className="bg-slate-50 dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="block text-brand-900 dark:text-brand-400 uppercase text-[10px] font-bold">Assessment</span>
+                <p className="mt-1 leading-relaxed text-slate-700 dark:text-slate-300">{selectedSoapNote.assessment}</p>
               </article>
-              <article className="bg-slate-50 p-4 border rounded-xl">
-                <span className="block text-brand-900 uppercase text-[10px] font-bold">Plan</span>
-                <p className="mt-1 leading-relaxed text-slate-700">{selectedSoapNote.plan}</p>
+              <article className="bg-slate-50 dark:bg-slate-950 p-4 border border-slate-200 dark:border-slate-800 rounded-xl">
+                <span className="block text-brand-900 dark:text-brand-400 uppercase text-[10px] font-bold">Plan</span>
+                <p className="mt-1 leading-relaxed text-slate-700 dark:text-slate-300">{selectedSoapNote.plan}</p>
               </article>
             </div>
           </div>

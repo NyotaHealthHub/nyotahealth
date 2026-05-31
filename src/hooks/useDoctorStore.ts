@@ -132,6 +132,7 @@ interface DoctorState {
   cancelEncounter: (doctorId: string, encounterId: string, reason: string) => Promise<void>;
   logOverride: (doctorId: string, override: any) => Promise<void>;
   syncOfflineQueue: (doctorId: string) => Promise<void>;
+  cancelLastQueuedJob: () => void;
 }
 
 export const useDoctorStore = create<DoctorState>()(
@@ -649,6 +650,14 @@ export const useDoctorStore = create<DoctorState>()(
           await get().fetchDoctorData(doctorId);
         } catch {
           set({ syncStatus: 'Error', errorMsg: 'Syncing failed. Re-queued operations.' });
+        }
+      },
+
+      cancelLastQueuedJob: () => {
+        const queue = [...get().offlineQueue];
+        if (queue.length > 0) {
+          queue.pop();
+          set({ offlineQueue: queue });
         }
       }
     }),
