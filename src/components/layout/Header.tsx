@@ -84,7 +84,7 @@ export function Header({ variant }: HeaderProps) {
           ];
 
   return (
-    <header className="sticky top-3 z-20 mx-auto w-[min(1120px,calc(100%-16px))] rounded-[24px] border border-slate-200/80 bg-white/85 px-4 py-3 shadow-soft backdrop-blur-md sm:top-4 sm:px-5 dark:border-slate-800/80 dark:bg-slate-900/85">
+    <header className="sticky top-3 z-20 mx-auto w-[min(1120px,calc(100%-16px))] rounded-[24px] border border-white/40 bg-white/70 px-4 py-3 shadow-soft backdrop-blur-md sm:top-4 sm:px-5 dark:border-white/5 dark:bg-slate-900/60">
       <div className="flex items-center justify-between gap-4">
         <Link className="inline-flex items-center gap-3 font-extrabold tracking-tight text-slate-900 dark:text-white" to="/">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-brand-600 text-white">N</span>
@@ -95,7 +95,7 @@ export function Header({ variant }: HeaderProps) {
           <button
             type="button"
             data-nav-toggle
-            className="inline-flex h-11 items-center justify-center rounded-full border border-slate-200 bg-white px-4 font-semibold text-slate-900 md:hidden dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-white/40 bg-white/70 px-4 font-semibold text-slate-900 md:hidden dark:border-white/5 dark:bg-slate-950/60 dark:text-slate-100 backdrop-blur-sm"
             aria-expanded={open}
             aria-controls="primary-navigation"
             onClick={() => setOpen((value) => !value)}
@@ -107,7 +107,7 @@ export function Header({ variant }: HeaderProps) {
         <nav
           id="primary-navigation"
           data-collapsed={open ? 'false' : 'true'}
-          className={`${open ? 'flex' : 'hidden'} absolute left-0 top-[calc(100%+0.75rem)] w-full flex-col gap-2 rounded-[24px] border border-slate-200 bg-white p-3 shadow-soft md:static md:flex md:w-auto md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none dark:border-slate-800 dark:bg-slate-900 md:dark:bg-transparent`}
+          className={`${open ? 'flex' : 'hidden'} absolute left-0 top-[calc(100%+0.75rem)] w-full flex-col gap-2 rounded-[24px] border border-white/40 bg-white/70 p-3 shadow-soft md:static md:flex md:w-auto md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none dark:border-white/5 dark:bg-slate-900/60 md:dark:bg-transparent backdrop-blur-md md:backdrop-blur-none`}
         >
           {authLinks.map((item) => (
             <NavItem key={item.label} to={item.to} label={item.label} onClick={closeMenu} />
